@@ -1,0 +1,6 @@
+{
+  "name": "SK Events Pariwar",
+  "description": "Event booking, tent house, DJ/sound production, rate calculator, live tracking, wallet ledger, and AI event planner.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

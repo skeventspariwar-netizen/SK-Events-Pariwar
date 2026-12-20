@@ -1,0 +1,197 @@
+{
+  "entities": {
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Public business contact and UPI payment settings managed by Admin.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "maxLength": 80 },
+        "whatsappNumber": { "type": "string", "maxLength": 15, "pattern": "^[0-9]{0,15}$" },
+        "upiId": { "type": "string", "maxLength": 80 },
+        "upiPayeeName": { "type": "string", "maxLength": 80 },
+        "supportEmail": { "type": "string", "maxLength": 120 },
+        "hubCity": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "whatsappNumber", "upiId", "upiPayeeName", "supportEmail", "hubCity", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 15, "pattern": "^[0-9]{0,15}$" },
+        "city": { "type": "string", "maxLength": 80 },
+        "role": { "type": "string", "enum": ["take", "give"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "phone", "city", "role", "createdAt", "updatedAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "User wallet balance controlled exclusively by Admin verification.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "balance": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "balance", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Event booking record with 70% advance UPI UTR verification.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "invoiceNo": { "type": "string", "maxLength": 32 },
+        "category": { "type": "string", "enum": ["Tent House", "DJ & Sound", "Band Baja", "Hotel & Garden", "Combo Event"] },
+        "packageName": { "type": "string", "maxLength": 160 },
+        "eventDate": { "type": "string", "maxLength": 20 },
+        "days": { "type": "integer" },
+        "spaceText": { "type": "string", "maxLength": 120 },
+        "guests": { "type": "integer" },
+        "locationLabel": { "type": "string", "maxLength": 120 },
+        "distanceKm": { "type": "number" },
+        "originalRate": { "type": "number" },
+        "estimatedAmount": { "type": "number" },
+        "advanceRequired": { "type": "number" },
+        "advancePaid": { "type": "number" },
+        "rateNote": { "type": "string", "maxLength": 200 },
+        "paymentUtr": { "type": "string", "maxLength": 32 },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "submitted", "verified", "rejected"] },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "dispatched", "completed", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "customerName": { "type": "string", "maxLength": 80 },
+        "customerEmail": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 15 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "invoiceNo", "category", "packageName", "eventDate", "days",
+        "spaceText", "guests", "locationLabel", "distanceKm", "originalRate",
+        "estimatedAmount", "advanceRequired", "advancePaid", "rateNote",
+        "paymentUtr", "paymentStatus", "status", "notes", "customerName",
+        "customerEmail", "customerPhone", "createdAt", "updatedAt"
+      ]
+    },
+    "TrackingUnit": {
+      "title": "TrackingUnit",
+      "description": "Fleet vehicle and dispatch tracking unit.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "unitName": { "type": "string", "maxLength": 120 },
+        "driverName": { "type": "string", "maxLength": 80 },
+        "driverPhone": { "type": "string", "maxLength": 15 },
+        "vehicleNo": { "type": "string", "maxLength": 32 },
+        "bookingRef": { "type": "string", "maxLength": 40 },
+        "locationLabel": { "type": "string", "maxLength": 120 },
+        "distanceKm": { "type": "number" },
+        "etaText": { "type": "string", "maxLength": 40 },
+        "stage": { "type": "string", "enum": ["packed", "dispatched", "en_route", "arrived", "setup_done"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "unitName", "driverName", "driverPhone", "vehicleNo", "bookingRef", "locationLabel", "distanceKm", "etaText", "stage", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Public verified user rating and feedback (no PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorRole": { "type": "string", "enum": ["take", "give"] },
+        "targetName": { "type": "string", "maxLength": 120 },
+        "bookingRef": { "type": "string", "maxLength": 40 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "authorName", "authorRole", "targetName", "bookingRef", "rating", "comment", "createdAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Private customer complaint ticket resolved by Admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ticketNo": { "type": "string", "maxLength": 32 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorEmail": { "type": "string", "maxLength": 120 },
+        "bookingRef": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "enum": ["Late Arrival", "Quality Issue", "Billing & Refund", "Crew Behavior", "Other"] },
+        "priority": { "type": "string", "enum": ["normal", "high"] },
+        "description": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved"] },
+        "adminReply": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ticketNo", "authorName", "authorEmail", "bookingRef", "category", "priority", "description", "status", "adminReply", "createdAt", "updatedAt"]
+    },
+    "ServicePackage": {
+      "title": "ServicePackage",
+      "description": "Custom event service package listed by Partner or Admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "enum": ["tent", "dj", "band", "venue"] },
+        "nameEn": { "type": "string", "maxLength": 120 },
+        "nameHi": { "type": "string", "maxLength": 120 },
+        "descEn": { "type": "string", "maxLength": 300 },
+        "descHi": { "type": "string", "maxLength": 300 },
+        "priceMin": { "type": "number" },
+        "priceMax": { "type": "number" },
+        "basePrice": { "type": "number" },
+        "priceLabel": { "type": "string", "maxLength": 60 },
+        "capacity": { "type": "string", "maxLength": 60 },
+        "setupTime": { "type": "string", "maxLength": 40 },
+        "inclusions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "category", "nameEn", "nameHi", "descEn", "descHi", "priceMin", "priceMax", "basePrice", "priceLabel", "capacity", "setupTime", "inclusions", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Public business settings (WhatsApp number, UPI ID, payee name) writable only by Admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated to owner and Admin."
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "User wallet balances readable by owner/Admin and writable only by Admin."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Event bookings with owner/Admin isolation and UPI UTR verification workflow."
+    },
+    "/tracking/{unitId}": {
+      "schema": { "$ref": "#/entities/TrackingUnit" },
+      "description": "Fleet tracking units readable/updatable by owner and Admin."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Public non-PII ratings and feedback."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Private support complaint tickets resolved by Admin."
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/ServicePackage" },
+      "description": "Custom service listings created by Partners or Admin."
+    }
+  }
+}

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SK EVENTS PARIWAR</title>
+    <style>
+        :root {
+            --bg-main: #09090b;
+            --bg-radial: radial-gradient(circle at top center, #241d0b 0%, #09090b 60%);
+            --bg-elevated: #141418;
+            --bg-card: linear-gradient(155deg, rgba(30, 26, 17, 0.97), rgba(16, 16, 20, 0.99));
+            --gold: #e0b841;
+            --gold-bright: #f7dc84;
+            --gold-dark: #b38919;
+            --border-gold: rgba(224, 184, 65, 0.42);
+            --text-main: #f8fafc;
+            --text-muted: #b3b3bd;
+            --input-bg: #1e1e26;
+            --input-border: #444452;
+            --subtle-bg: rgba(255, 255, 255, 0.04);
+            --subtle-border: rgba(255, 255, 255, 0.1);
+            --topbar-bg: rgba(12, 12, 15, 0.92);
+            --success: #4ade80;
+            --danger: #f87171;
+        }
+        body.light-theme {
+            --bg-main: #fbf8f1;
+            --bg-radial: radial-gradient(circle at top center, #f4e7c1 0%, #fbf8f1 62%);
+            --bg-elevated: #ffffff;
+            --bg-card: linear-gradient(160deg, #ffffff 0%, #fdf8ea 100%);
+            --gold: #b88914;
+            --gold-bright: #8f6504;
+            --gold-dark: #8f6504;
+            --border-gold: rgba(184, 137, 20, 0.42);
+            --text-main: #18181b;
+            --text-muted: #4b5563;
+            --input-bg: #f6f3ea;
+            --input-border: #cbbd98;
+            --subtle-bg: rgba(184, 137, 20, 0.07);
+            --subtle-border: rgba(184, 137, 20, 0.2);
+            --topbar-bg: rgba(251, 248, 241, 0.94);
+            --success: #15803d;
+            --danger: #dc2626;
+        }
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        body {
+            background: var(--bg-radial); background-color: var(--bg-main); color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden; font-size: 16px;
+        }
+        .gold { color: var(--gold); }
+        .gold-bright { color: var(--gold-bright); }
+        .hidden { display: none !important; }
+        .container { max-width: 580px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+        .topbar {
+            position: sticky; top: 0; z-index: 100; padding: 12px 16px;
+            background: var(--topbar-bg); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-gold);
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        }
+        .brand-title { font-weight: 800; font-size: 17px; color: var(--gold-bright); }
+        .top-controls { display: flex; align-items: center; gap: 6px; }
+        .lang-select, .icon-btn {
+            margin: 0; padding: 7px 11px; font-size: 13px; border-radius: 999px;
+            background: var(--bg-elevated); border: 1px solid var(--border-gold); color: var(--text-main); cursor: pointer; font-weight: 700;
+        }
+        .icon-btn { color: var(--gold-bright); }
+        .badge {
+            font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+            background: rgba(224, 184, 65, 0.16); color: var(--gold-bright); border: 1px solid var(--border-gold);
+        }
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 18px;
+            padding: 20px; margin: 14px 0; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+        }
+        .card-center { text-align: center; }
+        .wallet-amount { font-size: 36px; font-weight: 800; margin: 8px 0; color: var(--gold-bright); }
+        .stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+        .stat-box { background: var(--subtle-bg); border: 1px solid var(--subtle-border); border-radius: 12px; padding: 12px; text-align: center; }
+        .stat-num { font-size: 20px; font-weight: 800; color: var(--gold-bright); }
+        .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .btn {
+            width: 100%; background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
+            border: none; border-radius: 12px; padding: 14px 16px; margin-top: 10px; text-align: center;
+            cursor: pointer; display: block; color: #111; text-decoration: none; font-weight: 800; font-size: 16px;
+        }
+        .btn-outline { background: var(--bg-elevated); color: var(--gold-bright); border: 1px solid var(--border-gold); }
+        .btn:active { transform: scale(0.98); }
+        .menu-btn {
+            background: var(--bg-elevated); border: 1px solid var(--border-gold); border-radius: 14px;
+            padding: 15px 18px; margin: 10px 0; text-align: left; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between; color: var(--text-main);
+            text-decoration: none; font-weight: 700; font-size: 16px;
+        }
+        .menu-btn:hover { border-color: var(--gold-bright); }
+        .menu-sub { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); margin-top: 3px; }
+        input, select, textarea {
+            width: 100%; padding: 13px 14px; margin: 8px 0; background: var(--input-bg);
+            border: 1px solid var(--input-border); color: var(--text-main); border-radius: 12px;
+            text-align: center; font-size: 15px; outline: none; font-family: inherit;
+        }
+        textarea { text-align: left; min-height: 82px; resize: vertical; }
+        input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+        .otp-box { background: rgba(224, 184, 65, 0.14); border: 1px dashed var(--gold); border-radius: 12px; padding: 12px; margin: 10px 0; font-size: 15px; color: var(--gold-bright); font-weight: 700; }
+        .rate-list { display: flex; flex-direction: column; gap: 9px; text-align: left; margin-bottom: 12px; }
+        .rate-item {
+            background: var(--subtle-bg); border: 1px solid var(--border-gold); border-radius: 12px;
+            padding: 12px 14px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .rate-item.selected { border-color: var(--gold-bright); background: rgba(224, 184, 65, 0.2); }
+        .rate-name { font-size: 15px; font-weight: 700; color: var(--text-main); }
+        .rate-desc { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+        .rate-price { font-size: 13px; font-weight: 800; color: var(--gold-bright); white-space: nowrap; background: rgba(224, 184, 65, 0.16); padding: 6px 10px; border-radius: 8px; }
+        .space-box, .loc-card { background: rgba(224, 184, 65, 0.09); border: 1px solid var(--border-gold); border-radius: 14px; padding: 13px; margin: 10px 0; text-align: left; }
+        .space-title { font-size: 14px; font-weight: 800; color: var(--gold-bright); margin-bottom: 6px; }
+        .loc-pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(74, 222, 128, 0.16); color: var(--success); margin-bottom: 6px; }
+        .loc-coords { font-size: 13px; color: var(--text-muted); margin-top: 4px; word-break: break-word; }
+        .eta-meter, .calc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; text-align: left; }
+        .eta-box { background: var(--subtle-bg); border: 1px solid var(--border-gold); border-radius: 12px; padding: 10px; text-align: center; }
+        .eta-val { font-size: 16px; font-weight: 800; color: var(--gold-bright); }
+        .eta-lbl, .calc-label { font-size: 12px; color: var(--text-muted); }
+        .calc-label { display: block; margin-top: 6px; }
+        .ai-box { background: var(--subtle-bg); border: 1px solid var(--border-gold); border-radius: 14px; padding: 14px; margin-top: 10px; text-align: left; font-size: 14px; line-height: 1.6; white-space: pre-line; }
+        .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .chip-btn { background: var(--bg-elevated); border: 1px solid var(--border-gold); color: var(--text-main); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .calc-result { margin-top: 12px; padding: 14px; border-radius: 14px; background: rgba(224, 184, 65, 0.14); border: 1px solid var(--border-gold); text-align: center; }
+        .calc-total { font-size: 26px; font-weight: 800; color: var(--gold-bright); margin: 4px 0; }
+        .slide-panel { position: fixed; inset: 0; background: var(--bg-main); z-index: 2000; overflow-y: auto; transform: translateX(100%); transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+        .slide-panel.open { transform: translateX(0); }
+        .choice-card { background: var(--bg-elevated); border: 1px solid var(--border-gold); border-radius: 14px; padding: 16px; margin: 12px 0; text-align: left; cursor: pointer; }
+        .choice-title { font-size: 18px; font-weight: 800; color: var(--gold-bright); margin-bottom: 5px; }
+        .choice-sub { font-size: 14px; color: var(--text-muted); line-height: 1.45; }
+        .page-container { position: fixed; inset: 0; background: var(--bg-main); z-index: 1500; overflow-y: auto; }
+        .back-btn { background: var(--bg-elevated); border: 1px solid var(--border-gold); color: var(--text-main); padding: 10px 16px; border-radius: 999px; display: inline-block; margin-bottom: 10px; cursor: pointer; font-size: 14px; font-weight: 700; }
+        .status-msg { margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--success); min-height: 20px; line-height: 1.45; }
+        .history-item { background: var(--subtle-bg); border: 1px solid var(--subtle-border); border-radius: 10px; padding: 10px 12px; margin-top: 8px; text-align: left; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <span class="brand-title">SK EVENTS PARIWAR</span>
+        <div class="top-controls">
+            <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+                <option value="hi">हिन्दी (HI)</option>
+                <option value="en">English (EN)</option>
+                <option value="mr">मराठी (MR)</option>
+                <option value="gu">ગુજરાતી (GU)</option>
+                <option value="pa">ਪੰਜਾਬੀ (PA)</option>
+                <option value="ta">தமிழ் (TA)</option>
+                <option value="te">తెలుగు (TE)</option>
+                <option value="kn">ಕನ್ನಡ (KN)</option>
+                <option value="ml">മലയാളം (ML)</option>
+                <option value="bn">বাংলা (BN)</option>
+                <option value="or">ଓଡ଼ିଆ (OR)</option>
+                <option value="as">অসমীয়া (AS)</option>
+            </select>
+            <button id="themeBtn" class="icon-btn" onclick="toggleTheme()">☀️ Light</button>
+        </div>
+    </div>
+
+    <div id="loginPage" class="container" style="min-height: calc(100vh - 58px); display: flex; align-items: center;">
+        <div class="card card-center" style="width: 100%;">
+            <span class="badge" data-i18n="portalBadge">✨ प्रीमियम इवेंट पोर्टल</span>
+            <h1 class="gold-bright" style="margin: 12px 0 6px 0; font-size: 27px;">SK EVENTS PARIWAR</h1>
+            <p style="color: var(--text-muted); margin: 0 0 16px 0; font-size: 14px;" data-i18n="loginSub">इवेंट, टेंट हाउस, डीजे/साउंड और लाइव ट्रैकिंग</p>
+            <input type="email" id="uEmail" placeholder="अपनी Gmail ID दर्ज करें (example@gmail.com)">
+            <div style="font-size: 12px; color: var(--text-muted);" data-i18n="gmailOnly">लॉगिन के लिए केवल @gmail.com आईडी मान्य है</div>
+            <button id="otpBtn" class="btn" onclick="sendOTP()" data-i18n="getOtp">OTP प्राप्त करें</button>
+            <div id="otpSection" class="hidden">
+                <div id="otpHint" class="otp-box"></div>
+                <input type="number" id="otpIn" placeholder="4-अंकों का OTP दर्ज करें">
+                <button class="btn" onclick="verifyLogin()" data-i18n="verifyBtn">सत्यापित करें और आगे बढ़ें</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="rolePage" class="slide-panel hidden">
+        <div class="container" style="display: flex; align-items: center;">
+            <div class="card card-center" style="width: 100%;">
+                <span class="badge" data-i18n="welcome">स्वागत है</span>
+                <h2 class="gold-bright" style="margin: 12px 0 6px 0;" data-i18n="whatToDo">आप क्या करना चाहते हैं?</h2>
+                <div class="choice-card" onclick="selectRole('take')">
+                    <div class="choice-title" data-i18n="takeTitle">🙋‍♂️ आप सर्विस लेना चाहते हैं</div>
+                    <div class="choice-sub" data-i18n="takeSub">लाइव लोकेशन व जगह बताकर टेंट या डीजे/साउंड बुक करें</div>
+                </div>
+                <div class="choice-card" onclick="selectRole('give')">
+                    <div class="choice-title" data-i18n="giveTitle">🛠️ आप सर्विस देना चाहते हैं</div>
+                    <div class="choice-sub" data-i18n="giveSub">लाइव लोकेशन शेयर करें और पास की सर्विस/ऑर्डर संभालें</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainDashboard" class="hidden">
+        <div class="container">
+            <div class="card card-center">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <span id="roleBadge" class="badge">Mode</span>
+                    <span style="font-size: 12px; color: var(--text-muted);" data-i18n="wallet">वॉलेट बैलेंस</span>
+                </div>
+                <div id="balanceDisp" class="wallet-amount">₹ 5000.00</div>
+                <div id="roleInfoText" style="font-size: 14px; color: var(--gold-bright); margin-bottom: 4px;"></div>
+                <div id="activeUserEmail" style="font-size: 13px; color: var(--text-muted);"></div>
+                <div class="stats-row">
+                    <div class="stat-box"><div id="bookingCount" class="stat-num">0</div><div class="stat-label" data-i18n="bookingsStat">दर्ज बुकिंग / सेवाएं</div></div>
+                    <div class="stat-box"><div id="trackCount" class="stat-num">0</div><div class="stat-label" data-i18n="trackStat">ट्रैकिंग अपडेट्स</div></div>
+                </div>
+            </div>
+
+            <div class="loc-card">
+                <span id="locStatusPill" class="loc-pill">📍 Location Ready</span>
+                <div class="space-title" data-i18n="locTitle">📍 लाइव लोकेशन, दूरी और ETA मीटर</div>
+                <div id="locSubText" style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;"></div>
+                <input type="text" id="manualLocationInput" placeholder="लोकेशन / शहर लिखें (जैसे: बीकानेर, जयपुर, चेन्नई)" oninput="recalculateDistanceEta()">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <button type="button" class="btn" style="margin-top: 4px; font-size: 14px; padding: 12px;" onclick="detectLiveLocation(false)" data-i18n="gpsBtn">📡 लाइव GPS लें</button>
+                    <button type="button" class="btn btn-outline" style="margin-top: 4px; font-size: 14px; padding: 12px;" onclick="saveManualLocation()" data-i18n="setLocBtn">📌 लोकेशन सेट करें</button>
+                </div>
+                <div id="locCoordsDisp" class="loc-coords">लोकेशन अभी सेट नहीं है।</div>
+                <div class="eta-meter">
+                    <div class="eta-box"><div id="etaDistanceVal" class="eta-val">~8.5 km</div><div class="eta-lbl" data-i18n="distLbl">अनुमानित दूरी</div></div>
+                    <div class="eta-box"><div id="etaTimeVal" class="eta-val">~24 mins</div><div class="eta-lbl" data-i18n="etaLbl">पहुँचने का समय (ETA)</div></div>
+                </div>
+            </div>
+
+            <div class="menu-btn" onclick="showPage('aiPage')"><div><span data-i18n="aiMenu">🤖 SK Events AI असिस्टेंट</span><span class="menu-sub">बजट, टेंट/5000W+ DJ और दूरी/ETA सुझाव</span></div><span class="gold">→</span></div>
+            <div class="menu-btn" onclick="showPage('tentPage')"><div><span data-i18n="tentMenu">⛺ टेंट हाउस व रेट्स</span><span class="menu-sub">शामियाना ₹8k+, मंडप ₹25k+, जर्मन हैंगर ₹80k+</span></div><span class="gold">→</span></div>
+            <div class="menu-btn" onclick="showPage('djPage')"><div><span data-i18n="djMenu">🎧 डीजे, साउंड व रेट्स</span><span class="menu-sub">पार्टी ₹5k+, 5000W+ DJ ₹12k+, LED/मेगा ₹18k+</span></div><span class="gold">→</span></div>
+            <div class="menu-btn" onclick="showPage('calcPage')"><div><span data-i18n="calcMenu">🧮 इलाके के हिसाब से रेट कैलकुलेटर</span><span class="menu-sub">इलाका, जगह संख्या व पैकेज अनुसार बजट</span></div><span class="gold">→</span></div>
+            <div class="menu-btn" onclick="showPage('trackPage')"><div><span data-i18n="trackMenu">📍 लाइव ट्रैकिंग</span><span class="menu-sub">गाड़ी/यूनिट की लोकेशन व स्थिति अपडेट करें</span></div><span class="gold">→</span></div>
+            <div class="menu-btn" style="border-color: rgba(248, 113, 113, 0.6);" onclick="showPage('adminPanel')"><div><span data-i18n="adminMenu">⚙️ एडमिन कंट्रोल</span><span class="menu-sub">वॉलेट बैलेंस अपडेट करें</span></div><span style="color: var(--danger);">→</span></div>
+            <div class="menu-btn" onclick="reopenRoleSelector()"><div><span data-i18n="switchRole">🔄 सर्विस विकल्प बदलें (लेना / देना)</span><span class="menu-sub">मोड स्विच करें</span></div><span class="gold">→</span></div>
+            <a href="https://api.whatsapp.com/send?phone=919876543210&text=नमस्ते%20SK%20EVENTS" class="btn" target="_blank" data-i18n="whatsapp">💬 सहायता (WhatsApp)</a>
+
+            <div id="recentLogsCard" class="card hidden">
+                <div class="space-title" data-i18n="recentLogs">📋 हाल की गतिविधि</div>
+                <div id="recentLogsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="aiPage" class="page-container hidden">
+        <div class="container">
+            <div class="back-btn" onclick="hidePage('aiPage')" data-i18n="back">← वापस डैशबोर्ड</div>
+            <div class="card">
+                <h3 class="gold-bright" style="margin: 0 0 8px 0;" data-i18n="aiMenu">🤖 SK Events AI असिस्टेंट</h3>
+                <div class="chip-row">
+                    <button type="button" class="chip-btn" onclick="askAiPreset('शादी के लिए 2 जगह मंडप + 5000W DJ का बजट')">शादी मंडप + 5000W DJ</button>
+                    <button type="button" class="chip-btn" onclick="askAiPreset('पार्टी के लिए 1 जगह साउंड और शामियाना')">पार्टी साउंड + शामियाना</button>
+                </div>
+                <textarea id="aiPromptInput" placeholder="जैसे: 2 जगह में लगाना है, 1 दिन के लिए टेंट और साउंड बताओ..."></textarea>
+                <button type="button" class="btn" onclick="generateAiResponse()" data-i18n="aiBtn">✨ AI सुझाव प्राप्त करें</button>
+                <button type="button" class="btn btn-outline" onclick="applyAiPlanToBooking()" data-i18n="aiApply">📥 AI सुझाव को बुकिंग में डालें</button>
+                <div id="aiOutputBox" class="ai-box">नमस्ते! बताइए आपको कितने दिन, कितनी जगह और किस सेटअप की ज़रूरत है?</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tentPage" class="page-container hidden">
+        <div class="container">
+            <div class="back-btn" onclick="hidePage('tentPage')" data-i18n="back">← वापस डैशबोर्ड</div>
+            <div class="card">
+                <h3 class="gold-bright" style="margin: 0 0 8px 0;" data-i18n="tentMenu">⛺ टेंट हाउस व रेट्स</h3>
+                <div class="rate-list">
+                    <div class="rate-item" onclick="pickPackage(this, 'tentPackage', 'कुर्सी, टेबल व लाइटिंग', '₹5,000 – ₹18,000')"><div><div class="rate-name">कुर्सी, टेबल व लाइटिंग</div><div class="rate-desc">50–100 लोग</div></div><span class="rate-price">₹5k–₹18k</span></div>
+                    <div class="rate-item" onclick="pickPackage(this, 'tentPackage', 'शामियाना / कूलर सेटअप', '₹8,000 – ₹15,000')"><div><div class="rate-name">शामियाना / कूलर सेटअप</div><div class="rate-desc">कैनोपी, दरी, कूलर</div></div><span class="rate-price">₹8k–₹15k</span></div>
+                    <div class="rate-item" onclick="pickPackage(this, 'tentPackage', 'शाही मंडप व सजावट', '₹25,000 – ₹60,000')"><div><div class="rate-name">शाही मंडप व सजावट</div><div class="rate-desc">स्टेज, गेट, डाइनिंग</div></div><span class="rate-price">₹25k–₹60k</span></div>
+                    <div class="rate-item" onclick="pickPackage(this, 'tentPackage', 'जर्मन हैंगर / पंडाल', '₹80,000 – ₹2,50,000+')"><div><div class="rate-name">जर्मन हैंगर / पंडाल</div><div class="rate-desc">AC/कूलिंग, VIP लाउंज</div></div><span class="rate-price">₹80k–₹2.5L+</span></div>
+                </div>
+                <div id="tentSeekerSpaceBox" class="space-box">
+                    <div class="space-title" data-i18n="spaceQ">📐 कितनी जगह / कितने एरिया में लगाना है?</div>
+                    <input type="text" id="tentSpace" placeholder="जैसे: 1 लॉन, 25x40 ft, या 2 जगह">
+                    <div class="chip-row">
+                        <button type="button" class="chip-btn" onclick="setQuickSpace('tentSpace', '1 जगह')">1 जगह</button>
+                        <button type="button" class="chip-btn" onclick="setQuickSpace('tentSpace', '2 जगह')">2 जगह</button>
+                        <button type="button" class="chip-btn" onclick="setQuickSpace('tentSpace', '3+ जगह')">3+ जगह</button>
+                    </div>
+                </div>
+                <input type="text" id="tentPackage" placeholder="पैकेज नाम व रेट">
+                <input type="date" id="tentDate">
+                <button class="btn" onclick="saveBooking('Tent House', 'tentPackage', 'tentDate', 'tentStatus', 'tentSpace')" data-i18n="submit">दर्ज करें</button>
+                <div id="tentStatus" class="status-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="djPage" class="page-container hidden">
+        <div class="container">
+            <div class="back-btn" onclick="hidePage('djPage')" data-i18n="back">← वापस डैशबोर्ड</div>
+            <div class="card">
+                <h3 class="gold-bright" style="margin: 0 0 8px 0;" data-i18n="djMenu">🎧 डीजे, साउंड व रेट्स</h3>
+                <div class="rate-list">
+                    <div class="rate-item" onclick="pickPackage(this, 'djSetup', 'पार्टी साउंड (2000W–3000W)', '₹5,000 – ₹10,000')"><div><div class="rate-name">पार्टी साउंड</div><div class="rate-desc">छोटा फंक्शन</div></div><span class="rate-price">₹5k–₹10k</span></div>
+                    <div class="rate-item" onclick="pickPackage(this, 'djSetup', '5000W+ DJ सिस्टम', '₹12,000 – ₹25,000')"><div><div class="rate-name">5000W+ DJ सिस्टम</div><div class="rate-desc">टॉप/बेस + ऑपरेटर</div></div><span class="rate-price">₹12k–₹25k</span></div>
+                    <div class="rate-item" onclick="pickPackage(this, 'djSetup', 'LED वॉल / डांस फ्लोर', '₹18,000 – ₹45,000')"><div><div class="rate-name">LED वॉल / डांस फ्लोर</div><div class="rate-desc">लाइट्स + फॉग</div></div><span class="rate-price">₹18k–₹45k</span></div>
+                    <div class="rate-item" onclick="pickPackage(this, 'djSetup', 'मेगा कॉन्सर्ट / बारात', '₹35,000 – ₹90,000+')"><div><div class="rate-name">मेगा कॉन्सर्ट / बारात</div><div class="rate-desc">लाइन अरे + क्रू</div></div><span class="rate-price">₹35k–₹90k+</span></div>
+                </div>
+                <div id="djSeekerSpaceBox" class="space-box">
+                    <div class="space-title" data-i18n="spaceQ">📐 कितनी जगह / कितने एरिया में लगाना है?</div>
+                    <input type="text" id="djSpace" placeholder="जैसे: 1 हॉल, 2 स्पॉट, या बारात रूट">
+                    <div class="chip-row">
+                        <button type="button" class="chip-btn" onclick="setQuickSpace('djSpace', '1 जगह')">1 जगह</button>
+                        <button type="button" class="chip-btn" onclick="setQuickSpace('djSpace', '2 जगह')">2 जगह</button>
+                        <button type="button" class="chip-btn" onclick="setQuickSpace('djSpace', '3+ जगह')">3+ जगह</button>
+                    </div>
+                </div>
+                <input type="text" id="djSetup" placeholder="साउंड सेटअप व रेट">
+                <input type="date" id="djDate">
+                <button class="btn" onclick="saveBooking('DJ & Sound', 'djSetup', 'djDate', 'djStatus', 'djSpace')" data-i18n="submit">दर्ज करें</button>
+                <div id="djStatus" class="status-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="calcPage" class="page-container hidden">
+        <div class="container">
+            <div class="back-btn" onclick="hidePage('calcPage')" data-i18n="back">← वापस डैशबोर्ड</div>
+            <div class="card">
+                <h3 class="gold-bright" style="margin: 0 0 8px 0;" data-i18n="calcMenu">🧮 इलाके के हिसाब से रेट कैलकुलेटर</h3>
+                <select id="calcArea" onchange="calculateEstimate()">
+                    <option value="0.9">ग्रामीण / कस्बा (0.9x)</option>
+                    <option value="1.0" selected>मध्यम शहर / जिला (1.0x)</option>
+                    <option value="1.35">मेट्रो / बड़ा शहर (1.35x)</option>
+                </select>
+                <input type="text" id="calcCityName" placeholder="इलाके या शहर का नाम" oninput="calculateEstimate()">
+                <div class="calc-grid">
+                    <div><label class="calc-label">कितनी जगह?</label><select id="calcSpaces" onchange="calculateEstimate()"><option value="1" selected>1 जगह</option><option value="1.25">2 जगह (+25%)</option><option value="1.5">3+ जगह (+50%)</option></select></div>
+                    <div><label class="calc-label">दिन</label><input type="number" id="calcDays" value="1" min="1" oninput="calculateEstimate()"></div>
+                </div>
+                <div class="calc-grid">
+                    <div><label class="calc-label">टेंट</label><select id="calcTent" onchange="calculateEstimate()"><option value="0">नहीं</option><option value="12000">शामियाना (~₹12k)</option><option value="40000" selected>मंडप (~₹40k)</option><option value="120000">जर्मन हैंगर (~₹1.2L)</option></select></div>
+                    <div><label class="calc-label">डीजे</label><select id="calcDj" onchange="calculateEstimate()"><option value="0">नहीं</option><option value="7500">पार्टी (~₹7.5k)</option><option value="18000" selected>5000W+ DJ (~₹18k)</option><option value="45000">मेगा (~₹45k)</option></select></div>
+                </div>
+                <div class="calc-result">
+                    <div style="font-size: 13px; color: var(--text-muted);">अनुमानित कुल लागत</div>
+                    <div id="calcTotalDisp" class="calc-total">₹ 58,000</div>
+                    <div id="calcBreakdown" style="font-size: 13px; color: var(--text-muted);"></div>
+                </div>
+                <button class="btn" onclick="applyEstimateToBooking()">इस अनुमान को बुकिंग में भेजें</button>
+                <div id="calcMsg" class="status-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="trackPage" class="page-container hidden">
+        <div class="container">
+            <div class="back-btn" onclick="hidePage('trackPage')" data-i18n="back">← वापस डैशबोर्ड</div>
+            <div class="card">
+                <h3 class="gold-bright" style="margin: 0 0 10px 0;" data-i18n="trackMenu">📍 लाइव ट्रैकिंग</h3>
+                <button type="button" class="btn btn-outline" onclick="detectLiveLocation(true)" data-i18n="gpsBtn">📡 लाइव GPS लें</button>
+                <input type="text" id="trackUnit" placeholder="गाड़ी या यूनिट का नाम">
+                <select id="trackStatusSelect">
+                    <option value="गोदाम से रवाना">गोदाम से रवाना</option>
+                    <option value="रास्ते में (On The Way)">रास्ते में (On The Way)</option>
+                    <option value="इवेंट स्थल पर पहुँचा">इवेंट स्थल पर पहुँचा</option>
+                </select>
+                <button class="btn" onclick="updateTracking()" data-i18n="update">अपडेट करें</button>
+                <div id="trackStatus" class="status-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPanel" class="page-container hidden">
+        <div class="container">
+            <div class="back-btn" onclick="hidePage('adminPanel')" data-i18n="back">← वापस डैशबोर्ड</div>
+            <div class="card">
+                <h3 class="gold-bright" style="margin: 0 0 10px 0;" data-i18n="adminMenu">⚙️ एडमिन कंट्रोल</h3>
+                <input type="number" id="newAmt" placeholder="नया वॉलेट बैलेंस (₹)">
+                <button class="btn" onclick="updateUserBal()" data-i18n="update">अपडेट करें</button>
+                <div id="adminStatus" class="status-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const I18N = {
+            hi: { portalBadge: "✨ प्रीमियम इवेंट पोर्टल", loginSub: "इवेंट, टेंट हाउस, डीजे/साउंड और लाइव ट्रैकिंग", gmailOnly: "लॉगिन के लिए केवल @gmail.com आईडी मान्य है", getOtp: "OTP प्राप्त करें", verifyBtn: "सत्यापित करें और आगे बढ़ें", welcome: "स्वागत है", whatToDo: "आप क्या करना चाहते हैं?", takeTitle: "🙋‍♂️ आप सर्विस लेना चाहते हैं", takeSub: "लाइव लोकेशन व जगह बताकर टेंट या डीजे/साउंड बुक करें", giveTitle: "🛠️ आप सर्विस देना चाहते हैं", giveSub: "लाइव लोकेशन शेयर करें और पास की सर्विस/ऑर्डर संभालें", wallet: "वॉलेट बैलेंस", bookingsStat: "दर्ज बुकिंग / सेवाएं", trackStat: "ट्रैकिंग अपडेट्स", locTitle: "📍 लाइव लोकेशन, दूरी और ETA मीटर", gpsBtn: "📡 लाइव GPS लें", setLocBtn: "📌 लोकेशन सेट करें", distLbl: "अनुमानित दूरी", etaLbl: "पहुँचने का समय (ETA)", aiMenu: "🤖 SK Events AI असिस्टेंट", aiBtn: "✨ AI सुझाव प्राप्त करें", aiApply: "📥 AI सुझाव को बुकिंग में डालें", tentMenu: "⛺ टेंट हाउस व रेट्स", djMenu: "🎧 डीजे, साउंड व रेट्स", spaceQ: "📐 कितनी जगह / कितने एरिया में लगाना है?", calcMenu: "🧮 इलाके के हिसाब से रेट कैलकुलेटर", trackMenu: "📍 लाइव ट्रैकिंग", adminMenu: "⚙️ एडमिन कंट्रोल", switchRole: "🔄 सर्विस विकल्प बदलें (लेना / देना)", whatsapp: "💬 सहायता (WhatsApp)", recentLogs: "📋 हाल की गतिविधि", back: "← वापस डैशबोर्ड", submit: "दर्ज करें", update: "अपडेट करें" },
+            en: { portalBadge: "✨ Premium Event Portal", loginSub: "Events, Tent House, DJ/Sound & Live Tracking", gmailOnly: "Only @gmail.com addresses are allowed", getOtp: "Get OTP", verifyBtn: "Verify & Continue", welcome: "Welcome", whatToDo: "What do you want to do?", takeTitle: "🙋‍♂️ You want to take service", takeSub: "Share location & space to book Tent or DJ", giveTitle: "🛠️ You want to provide service", giveSub: "Share live location & manage orders", wallet: "Wallet Balance", bookingsStat: "Bookings / Listings", trackStat: "Tracking Updates", locTitle: "📍 Live Location, Distance & ETA", gpsBtn: "📡 Fetch Live GPS", setLocBtn: "📌 Set Location", distLbl: "Estimated Distance", etaLbl: "Arrival Time (ETA)", aiMenu: "🤖 SK Events AI Assistant", aiBtn: "✨ Get AI Suggestion", aiApply: "📥 Apply Plan to Booking", tentMenu: "⛺ Tent House & Rates", djMenu: "🎧 DJ, Sound & Rates", spaceQ: "📐 How many spaces / areas?", calcMenu: "🧮 Area Rate Calculator", trackMenu: "📍 Live Tracking", adminMenu: "⚙️ Admin Control", switchRole: "🔄 Switch Mode (Take / Give)", whatsapp: "💬 Support (WhatsApp)", recentLogs: "📋 Recent Activity", back: "← Back to Dashboard", submit: "Submit", update: "Update" }
+        };
+        const STORAGE_KEY = "sk_events_pariwar_all_in_one_v1";
+        let generatedOTP = null, selectedServiceMode = "take", currentLang = "hi";
+        let bookingTotal = 0, trackTotal = 0, lastEstimatedAmount = 58000;
+        let currentLocationSummary = "", lastCoords = null, lastDistanceKm = 8.5, lastEtaText = "~24 mins";
+        let lastAiSummary = "शाही मंडप + 5000W+ DJ (~₹58,000)";
+        const recentLogs = [];
+
+        function isValidGmail(email) { return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(email.trim()); }
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                email: document.getElementById("uEmail").value.trim(),
+                balance: document.getElementById("balanceDisp").innerText,
+                bookingTotal, trackTotal, selectedServiceMode, currentLocationSummary, lastDistanceKm, lastEtaText, recentLogs
+            }));
+        }
+        function loadState() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            try {
+                const s = JSON.parse(raw);
+                if (s.email) document.getElementById("uEmail").value = s.email;
+                if (s.balance) document.getElementById("balanceDisp").innerText = s.balance;
+                bookingTotal = s.bookingTotal || 0; trackTotal = s.trackTotal || 0;
+                selectedServiceMode = s.selectedServiceMode || "take";
+                currentLocationSummary = s.currentLocationSummary || "";
+                lastDistanceKm = s.lastDistanceKm || 8.5; lastEtaText = s.lastEtaText || "~24 mins";
+                document.getElementById("bookingCount").innerText = bookingTotal;
+                document.getElementById("trackCount").innerText = trackTotal;
+                if (Array.isArray(s.recentLogs)) {
+                    recentLogs.push(...s.recentLogs.slice(0, 5));
+                    if (recentLogs.length) {
+                        document.getElementById("recentLogsCard").classList.remove("hidden");
+                        document.getElementById("recentLogsList").innerHTML = recentLogs.map(e => `<div class="history-item">${e}</div>`).join("");
+                    }
+                }
+                if (currentLocationSummary) updateLocationDisplay(currentLocationSummary, "Saved");
+            } catch (_) {}
+        }
+        function haversineKm(lat1, lon1, lat2, lon2) {
+            const R = 6371, dLat = ((lat2 - lat1) * Math.PI) / 180, dLon = ((lon2 - lon1) * Math.PI) / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+        function recalculateDistanceEta() {
+            const locText = (document.getElementById("manualLocationInput").value.trim() || currentLocationSummary || "").toLowerCase();
+            let distKm = 8.5;
+            if (lastCoords) distKm = Math.max(1.2, Number(haversineKm(lastCoords.lat, lastCoords.lng, lastCoords.lat + 0.045, lastCoords.lng + 0.052).toFixed(1)));
+            else if (locText) { let h = 0; for (let i = 0; i < locText.length; i++) h = (h * 31 + locText.charCodeAt(i)) % 35; distKm = Number((2.5 + (h % 24) * 1.1).toFixed(1)); }
+            const mins = Math.max(8, Math.round((distKm / 24) * 60 + 6));
+            lastDistanceKm = distKm; lastEtaText = mins >= 60 ? `~${Math.floor(mins / 60)}h ${mins % 60}m` : `~${mins} mins`;
+            document.getElementById("etaDistanceVal").innerText = `~${distKm} km`;
+            document.getElementById("etaTimeVal").innerText = lastEtaText;
+        }
+        function syncRoleSpaceInputs() {
+            const isTaking = selectedServiceMode !== "give";
+            document.getElementById("tentSeekerSpaceBox").classList.toggle("hidden", !isTaking);
+            document.getElementById("djSeekerSpaceBox").classList.toggle("hidden", !isTaking);
+            document.getElementById("locSubText").innerText = isTaking ? "सर्विस लेने के लिए अपनी लाइव/इवेंट लोकेशन भेजें" : "सर्विस देने के लिए अपनी लाइव लोकेशन शेयर करें";
+        }
+        function setQuickSpace(id, txt) { document.getElementById(id).value = txt; }
+        function updateLocationDisplay(label, coordsText) {
+            currentLocationSummary = label;
+            document.getElementById("locStatusPill").innerText = "📍 Location Active";
+            document.getElementById("locCoordsDisp").innerText = `${label} ${coordsText ? `(${coordsText})` : ""}`;
+            recalculateDistanceEta(); saveState();
+        }
+        function saveManualLocation() {
+            const val = document.getElementById("manualLocationInput").value.trim();
+            if (!val) { alert("लोकेशन लिखें"); return; }
+            lastCoords = null; updateLocationDisplay(val, "Manual"); pushLog(`Location: ${val}`);
+        }
+        function detectLiveLocation(fillTrackUnit = false) {
+            const manual = document.getElementById("manualLocationInput").value.trim();
+            if (!navigator.geolocation) { updateLocationDisplay(manual || "Live GPS", "Fallback"); return; }
+            document.getElementById("locStatusPill").innerText = "📡 Fetching GPS...";
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const lat = Number(pos.coords.latitude.toFixed(5)), lng = Number(pos.coords.longitude.toFixed(5));
+                lastCoords = { lat, lng };
+                updateLocationDisplay(manual || "Live GPS", `${lat}, ${lng}`);
+                if (fillTrackUnit && !document.getElementById("trackUnit").value.trim()) document.getElementById("trackUnit").value = `${manual || "Live GPS"} (~${lastDistanceKm} km)`;
+            }, () => updateLocationDisplay(manual || "Current Area", "GPS Off"), { enableHighAccuracy: true, timeout: 8000 });
+        }
+        function changeLanguage(lang) {
+            currentLang = lang; document.documentElement.lang = lang;
+            const dict = I18N[lang] || I18N.hi;
+            document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (dict[k]) el.innerText = dict[k]; });
+            syncRoleSpaceInputs();
+        }
+        function toggleTheme() { document.body.classList.toggle("light-theme"); document.getElementById("themeBtn").innerText = document.body.classList.contains("light-theme") ? "🌙 Dark" : "☀️ Light"; }
+        function sendOTP() {
+            const mail = document.getElementById("uEmail").value.trim();
+            if (!isValidGmail(mail)) { alert("कृपया वैध Gmail ID (@gmail.com) दर्ज करें!"); return; }
+            generatedOTP = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById("otpHint").innerText = "OTP: " + generatedOTP;
+            document.getElementById("otpSection").classList.remove("hidden"); document.getElementById("otpBtn").classList.add("hidden");
+        }
+        function verifyLogin() {
+            const mail = document.getElementById("uEmail").value.trim();
+            if (!isValidGmail(mail)) { alert("कृपया वैध Gmail ID (@gmail.com) दर्ज करें!"); return; }
+            if (document.getElementById("otpIn").value.trim() === String(generatedOTP)) {
+                document.getElementById("loginPage").classList.add("hidden");
+                const panel = document.getElementById("rolePage"); panel.classList.remove("hidden");
+                requestAnimationFrame(() => panel.classList.add("open"));
+                document.getElementById("activeUserEmail").innerText = mail; saveState();
+            } else alert("गलत OTP!");
+        }
+        function selectRole(mode) {
+            selectedServiceMode = mode; syncRoleSpaceInputs();
+            const isTaking = mode === "take";
+            document.getElementById("roleBadge").innerText = isTaking ? "सर्विस लेना" : "सर्विस देना";
+            document.getElementById("roleInfoText").innerText = isTaking ? "मोड: आप सर्विस लेना चाहते हैं" : "मोड: आप सर्विस देना चाहते हैं";
+            const panel = document.getElementById("rolePage"); panel.classList.remove("open");
+            setTimeout(() => { panel.classList.add("hidden"); document.getElementById("mainDashboard").classList.remove("hidden"); detectLiveLocation(false); saveState(); }, 260);
+        }
+        function reopenRoleSelector() {
+            document.getElementById("mainDashboard").classList.add("hidden");
+            const panel = document.getElementById("rolePage"); panel.classList.remove("hidden");
+            requestAnimationFrame(() => panel.classList.add("open"));
+        }
+        function showPage(id) { syncRoleSpaceInputs(); document.getElementById(id).classList.remove("hidden"); document.getElementById("mainDashboard").classList.add("hidden"); if (id === "calcPage") calculateEstimate(); }
+        function hidePage(id) { document.getElementById(id).classList.add("hidden"); document.getElementById("mainDashboard").classList.remove("hidden"); }
+        function pickPackage(el, id, name, range) { el.parentElement.querySelectorAll(".rate-item").forEach(i => i.classList.remove("selected")); el.classList.add("selected"); document.getElementById(id).value = `${name} (${range})`; }
+        function calculateEstimate() {
+            const mult = parseFloat(document.getElementById("calcArea").value) || 1;
+            const space = parseFloat(document.getElementById("calcSpaces").value) || 1;
+            const tent = parseFloat(document.getElementById("calcTent").value) || 0;
+            const dj = parseFloat(document.getElementById("calcDj").value) || 0;
+            const days = Math.max(1, parseInt(document.getElementById("calcDays").value, 10) || 1);
+            const total = Math.round((tent + dj) * mult * space * days);
+            lastEstimatedAmount = total;
+            document.getElementById("calcTotalDisp").innerText = "₹ " + total.toLocaleString("en-IN");
+            document.getElementById("calcBreakdown").innerText = `${days} Day · ~${lastDistanceKm} km (${lastEtaText})`;
+        }
+        function applyEstimateToBooking() {
+            const city = document.getElementById("calcCityName").value.trim() || currentLocationSummary || "Area";
+            const summary = `${city} (~₹${lastEstimatedAmount.toLocaleString("en-IN")})`;
+            document.getElementById("tentPackage").value = summary; document.getElementById("djSetup").value = summary;
+            document.getElementById("calcMsg").innerText = `✔ ${summary} — Updated!`;
+        }
+        function askAiPreset(t) { document.getElementById("aiPromptInput").value = t; generateAiResponse(); }
+        function generateAiResponse() {
+            const q = document.getElementById("aiPromptInput").value.toLowerCase();
+            const mult = q.includes("2") || q.includes("दो") ? 1.25 : (q.includes("3") || q.includes("तीन") ? 1.5 : 1);
+            const tent = q.includes("शादी") || q.includes("मंडप") ? 38000 : 12000;
+            const dj = q.includes("मेगा") || q.includes("बारात") ? 45000 : 18000;
+            const total = Math.round((tent + dj) * mult);
+            lastAiSummary = `AI Plan (~₹${total.toLocaleString("en-IN")})`;
+            document.getElementById("aiOutputBox").innerText = `🤖 SK Events AI:\n• अनुमानित बजट: ~₹${total.toLocaleString("en-IN")}\n• दूरी: ~${lastDistanceKm} km | ETA: ${lastEtaText}`;
+        }
+        function applyAiPlanToBooking() { document.getElementById("tentPackage").value = lastAiSummary; document.getElementById("djSetup").value = lastAiSummary; }
+        function pushLog(txt) {
+            const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            recentLogs.unshift(`[${now}] ${txt}`); if (recentLogs.length > 5) recentLogs.pop();
+            document.getElementById("recentLogsCard").classList.remove("hidden");
+            document.getElementById("recentLogsList").innerHTML = recentLogs.map(e => `<div class="history-item">${e}</div>`).join("");
+            saveState();
+        }
+        function updateUserBal() {
+            const amt = document.getElementById("newAmt").value;
+            if (!amt) return;
+            const fmt = parseFloat(amt).toFixed(2);
+            document.getElementById("balanceDisp").innerText = "₹ " + fmt;
+            document.getElementById("adminStatus").innerText = "₹ " + fmt;
+            document.getElementById("newAmt").value = ""; pushLog(`Wallet: ₹ ${fmt}`);
+        }
+        function saveBooking(cat, itemId, dateId, statusId, spaceId) {
+            const val = document.getElementById(itemId).value.trim(), date = document.getElementById(dateId).value;
+            const space = spaceId ? document.getElementById(spaceId).value.trim() : "";
+            if (!val || !date) { alert("विवरण और तारीख भरें"); return; }
+            if (selectedServiceMode === "take" && spaceId && !space) { alert("बताएं कितनी जगह में लगाना है"); return; }
+            const msg = `${cat}: ${val}${space ? ` | Space: ${space}` : ""}${currentLocationSummary ? ` | ${currentLocationSummary} (~${lastDistanceKm} km)` : ""} (${date})`;
+            document.getElementById(statusId).innerText = msg;
+            bookingTotal += 1; document.getElementById("bookingCount").innerText = bookingTotal; pushLog(msg);
+        }
+        function updateTracking() {
+            const unit = document.getElementById("trackUnit").value.trim(), st = document.getElementById("trackStatusSelect").value;
+            if (!unit) { alert("यूनिट भरें"); return; }
+            const msg = `${unit} [~${lastDistanceKm} km, ${lastEtaText}] → ${st}`;
+            document.getElementById("trackStatus").innerText = msg;
+            trackTotal += 1; document.getElementById("trackCount").innerText = trackTotal; pushLog(msg);
+        }
+        loadState(); syncRoleSpaceInputs(); recalculateDistanceEta(); calculateEstimate();
+    </script>
+</body>
+</html>

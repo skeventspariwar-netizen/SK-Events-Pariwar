@@ -1,0 +1,427 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Helper Functions ----------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.matches('^[a-zA-Z0-9_-]{1,128}$');
+    }
+
+    function isOwnerUid(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'skeventspariwar@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isShortString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isDigits(val, maxLen) {
+      return val is string && val.size() <= maxLen && val.matches('^[0-9]*$');
+    }
+
+    function isNonNegativeNumber(val, maxVal) {
+      return (val is int || val is float) && val >= 0 && val <= maxVal;
+    }
+
+    // ---------- Entity Validators ----------
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'businessName', 'whatsappNumber', 'upiId', 'upiPayeeName',
+          'supportEmail', 'hubCity', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'businessName', 'whatsappNumber', 'upiId', 'upiPayeeName',
+          'supportEmail', 'hubCity', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.businessName, 80) &&
+        isDigits(data.whatsappNumber, 15) &&
+        isShortString(data.upiId, 80) &&
+        isShortString(data.upiPayeeName, 80) &&
+        isNonEmptyString(data.supportEmail, 120) &&
+        isNonEmptyString(data.hubCity, 60) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidUserProfile(data, expectedUid) {
+      return data.keys().hasAll([
+          'uid', 'name', 'email', 'phone', 'city', 'role', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'name', 'email', 'phone', 'city', 'role', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == expectedUid &&
+        isNonEmptyString(data.name, 80) &&
+        isNonEmptyString(data.email, 120) &&
+        isDigits(data.phone, 15) &&
+        isShortString(data.city, 80) &&
+        data.role in ['take', 'give'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidWallet(data, expectedUid) {
+      return data.keys().hasAll(['uid', 'balance', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'balance', 'updatedAt']) &&
+        data.uid == expectedUid &&
+        isNonNegativeNumber(data.balance, 100000000) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidBookingData(data) {
+      return data.keys().hasAll([
+          'ownerId', 'invoiceNo', 'category', 'packageName', 'eventDate', 'days',
+          'spaceText', 'guests', 'locationLabel', 'distanceKm', 'originalRate',
+          'estimatedAmount', 'advanceRequired', 'advancePaid', 'rateNote',
+          'paymentUtr', 'paymentStatus', 'status', 'notes', 'customerName',
+          'customerEmail', 'customerPhone', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'invoiceNo', 'category', 'packageName', 'eventDate', 'days',
+          'spaceText', 'guests', 'locationLabel', 'distanceKm', 'originalRate',
+          'estimatedAmount', 'advanceRequired', 'advancePaid', 'rateNote',
+          'paymentUtr', 'paymentStatus', 'status', 'notes', 'customerName',
+          'customerEmail', 'customerPhone', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.ownerId, 128) &&
+        isNonEmptyString(data.invoiceNo, 32) &&
+        data.category in ['Tent House', 'DJ & Sound', 'Band Baja', 'Hotel & Garden', 'Combo Event'] &&
+        isNonEmptyString(data.packageName, 160) &&
+        isNonEmptyString(data.eventDate, 20) &&
+        data.days is int && data.days >= 1 && data.days <= 365 &&
+        isShortString(data.spaceText, 120) &&
+        data.guests is int && data.guests >= 1 && data.guests <= 100000 &&
+        isNonEmptyString(data.locationLabel, 120) &&
+        isNonNegativeNumber(data.distanceKm, 5000) &&
+        isNonNegativeNumber(data.originalRate, 100000000) &&
+        isNonNegativeNumber(data.estimatedAmount, 100000000) &&
+        data.estimatedAmount >= 1 &&
+        isNonNegativeNumber(data.advanceRequired, 100000000) &&
+        isNonNegativeNumber(data.advancePaid, 100000000) &&
+        data.advancePaid <= data.estimatedAmount &&
+        isShortString(data.rateNote, 200) &&
+        isShortString(data.paymentUtr, 32) &&
+        data.paymentStatus in ['unpaid', 'submitted', 'verified', 'rejected'] &&
+        data.status in ['pending', 'confirmed', 'dispatched', 'completed', 'cancelled'] &&
+        isShortString(data.notes, 500) &&
+        isNonEmptyString(data.customerName, 80) &&
+        isNonEmptyString(data.customerEmail, 120) &&
+        isShortString(data.customerPhone, 15) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidTrackingUnit(data) {
+      return data.keys().hasAll([
+          'ownerId', 'unitName', 'driverName', 'driverPhone', 'vehicleNo',
+          'bookingRef', 'locationLabel', 'distanceKm', 'etaText', 'stage',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'unitName', 'driverName', 'driverPhone', 'vehicleNo',
+          'bookingRef', 'locationLabel', 'distanceKm', 'etaText', 'stage',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.ownerId, 128) &&
+        isNonEmptyString(data.unitName, 120) &&
+        isNonEmptyString(data.driverName, 80) &&
+        isShortString(data.driverPhone, 15) &&
+        isNonEmptyString(data.vehicleNo, 32) &&
+        isShortString(data.bookingRef, 40) &&
+        isNonEmptyString(data.locationLabel, 120) &&
+        isNonNegativeNumber(data.distanceKm, 5000) &&
+        isShortString(data.etaText, 40) &&
+        data.stage in ['packed', 'dispatched', 'en_route', 'arrived', 'setup_done'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'ownerId', 'authorName', 'authorRole', 'targetName',
+          'bookingRef', 'rating', 'comment', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'authorName', 'authorRole', 'targetName',
+          'bookingRef', 'rating', 'comment', 'createdAt'
+        ]) &&
+        isNonEmptyString(data.ownerId, 128) &&
+        isNonEmptyString(data.authorName, 80) &&
+        data.authorRole in ['take', 'give'] &&
+        isNonEmptyString(data.targetName, 120) &&
+        isShortString(data.bookingRef, 40) &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        isNonEmptyString(data.comment, 500) &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
+    }
+
+    function isValidComplaint(data) {
+      return data.keys().hasAll([
+          'ownerId', 'ticketNo', 'authorName', 'authorEmail', 'bookingRef',
+          'category', 'priority', 'description', 'status', 'adminReply',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'ticketNo', 'authorName', 'authorEmail', 'bookingRef',
+          'category', 'priority', 'description', 'status', 'adminReply',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.ownerId, 128) &&
+        isNonEmptyString(data.ticketNo, 32) &&
+        isNonEmptyString(data.authorName, 80) &&
+        isNonEmptyString(data.authorEmail, 120) &&
+        isShortString(data.bookingRef, 40) &&
+        data.category in ['Late Arrival', 'Quality Issue', 'Billing & Refund', 'Crew Behavior', 'Other'] &&
+        data.priority in ['normal', 'high'] &&
+        isNonEmptyString(data.description, 800) &&
+        data.status in ['open', 'in_review', 'resolved'] &&
+        isShortString(data.adminReply, 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidServicePackage(data) {
+      return data.keys().hasAll([
+          'ownerId', 'category', 'nameEn', 'nameHi', 'descEn', 'descHi',
+          'priceMin', 'priceMax', 'basePrice', 'priceLabel', 'capacity',
+          'setupTime', 'inclusions', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'category', 'nameEn', 'nameHi', 'descEn', 'descHi',
+          'priceMin', 'priceMax', 'basePrice', 'priceLabel', 'capacity',
+          'setupTime', 'inclusions', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.ownerId, 128) &&
+        data.category in ['tent', 'dj', 'band', 'venue'] &&
+        isNonEmptyString(data.nameEn, 120) &&
+        isNonEmptyString(data.nameHi, 120) &&
+        isShortString(data.descEn, 300) &&
+        isShortString(data.descHi, 300) &&
+        isNonNegativeNumber(data.priceMin, 100000000) &&
+        isNonNegativeNumber(data.priceMax, 100000000) &&
+        data.priceMax >= data.priceMin &&
+        isNonNegativeNumber(data.basePrice, 100000000) &&
+        isNonEmptyString(data.priceLabel, 60) &&
+        isShortString(data.capacity, 60) &&
+        isShortString(data.setupTime, 40) &&
+        data.inclusions is list && data.inclusions.size() <= 12 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    // ---------- Collection Rules ----------
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'public';
+      allow list: if false;
+      allow create, update: if isValidId(settingId) && settingId == 'public' && isAdmin() && isValidSettings(incoming());
+      allow delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerified() && (request.auth.uid == uid || isAdmin());
+      allow list: if false;
+      allow write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwnerUid(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwnerUid(userId) &&
+        incoming().email == request.auth.token.email &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && (isOwnerUid(userId) || isAdmin()) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'phone', 'city', 'role', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /wallets/{userId} {
+      allow get: if isValidId(userId) && (isOwnerUid(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(userId) && isAdmin() && isValidWallet(incoming(), userId);
+      allow delete: if false;
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isVerified() && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow create: if isValidId(bookingId) && isVerified() &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().customerEmail == request.auth.token.email &&
+        incoming().status == 'pending' &&
+        incoming().paymentStatus in ['unpaid', 'submitted'] &&
+        incoming().advancePaid == 0 &&
+        incoming().advanceRequired >= incoming().estimatedAmount * 0.69 &&
+        incoming().advanceRequired <= incoming().estimatedAmount * 0.71 + 1 &&
+        incoming().createdAt == request.time &&
+        isValidBookingData(incoming());
+      allow update: if isValidId(bookingId) && isVerified() &&
+        isValidBookingData(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().invoiceNo == existing().invoiceNo &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().customerEmail == existing().customerEmail &&
+        (
+          (
+            isAdmin() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status', 'paymentStatus', 'advancePaid', 'notes', 'rateNote',
+              'estimatedAmount', 'advanceRequired', 'updatedAt'
+            ])
+          ) ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status in ['pending', 'confirmed'] &&
+            (
+              // Submit UPI UTR for verification (only before payment is verified)
+              (
+                existing().paymentStatus in ['unpaid', 'rejected'] &&
+                incoming().paymentStatus == 'submitted' &&
+                incoming().paymentUtr.size() >= 6 &&
+                request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                  'paymentUtr', 'paymentStatus', 'notes', 'updatedAt'
+                ])
+              ) ||
+              // Negotiate pending rate before payment verification
+              (
+                existing().status == 'pending' &&
+                existing().paymentStatus in ['unpaid', 'rejected'] &&
+                incoming().advanceRequired >= incoming().estimatedAmount * 0.69 &&
+                incoming().advanceRequired <= incoming().estimatedAmount * 0.71 + 1 &&
+                request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                  'estimatedAmount', 'advanceRequired', 'rateNote', 'notes', 'updatedAt'
+                ])
+              ) ||
+              // Owner cancellation
+              (
+                incoming().status == 'cancelled' &&
+                request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                  'status', 'notes', 'updatedAt'
+                ])
+              )
+            )
+          )
+        );
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    match /tracking/{unitId} {
+      allow get: if isValidId(unitId) && isVerified() && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow create: if isValidId(unitId) && isVerified() &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isValidTrackingUnit(incoming());
+      allow update: if isValidId(unitId) && isVerified() &&
+        (isAdmin() || existing().ownerId == request.auth.uid) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTrackingUnit(incoming()) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'unitName', 'driverName', 'driverPhone', 'vehicleNo', 'bookingRef',
+          'locationLabel', 'distanceKm', 'etaText', 'stage', 'updatedAt'
+        ]);
+      allow delete: if isValidId(unitId) && isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isValidId(reviewId) && isVerified() &&
+        incoming().ownerId == request.auth.uid &&
+        isValidReview(incoming());
+      allow update: if false;
+      allow delete: if isValidId(reviewId) && isVerified() && (isAdmin() || existing().ownerId == request.auth.uid);
+    }
+
+    match /complaints/{complaintId} {
+      allow get: if isValidId(complaintId) && isVerified() && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isVerified() && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow create: if isValidId(complaintId) && isVerified() &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().authorEmail == request.auth.token.email &&
+        incoming().status == 'open' &&
+        incoming().adminReply == '' &&
+        incoming().createdAt == request.time &&
+        isValidComplaint(incoming());
+      allow update: if isValidId(complaintId) && isAdmin() &&
+        isValidComplaint(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().ticketNo == existing().ticketNo &&
+        incoming().description == existing().description &&
+        incoming().createdAt == existing().createdAt &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'adminReply', 'priority', 'updatedAt'
+        ]);
+      allow delete: if isValidId(complaintId) && isAdmin();
+    }
+
+    match /packages/{packageId} {
+      allow get: if isValidId(packageId);
+      allow list: if true;
+      allow create: if isValidId(packageId) && isVerified() &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isValidServicePackage(incoming());
+      allow update: if isValidId(packageId) && isVerified() &&
+        (isAdmin() || existing().ownerId == request.auth.uid) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidServicePackage(incoming()) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'category', 'nameEn', 'nameHi', 'descEn', 'descHi', 'priceMin',
+          'priceMax', 'basePrice', 'priceLabel', 'capacity', 'setupTime',
+          'inclusions', 'updatedAt'
+        ]);
+      allow delete: if isValidId(packageId) && isVerified() && (isAdmin() || existing().ownerId == request.auth.uid);
+    }
+  }
+}
