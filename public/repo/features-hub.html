@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Features Hub — SK Events Pariwar</title>
+  <style>
+    :root { --bg:#0B0B0E; --grad:radial-gradient(circle at top,#241d0b 0%,#0B0B0E 62%); --card:#141318; --el:#1B1A20; --gold:#D5AA36; --gb:#F7EDCB; --bd:rgba(213,170,54,.35); --bds:rgba(255,255,255,.12); --txt:#F4F2EC; --mut:#A39E93; --ok:#4ade80; }
+    body.light-theme { --bg:#F8F6F1; --grad:radial-gradient(circle at top,#f4e7c1 0%,#F8F6F1 62%); --card:#fff; --el:#FAF8F4; --gold:#B88C1E; --gb:#725013; --bd:rgba(184,140,30,.38); --bds:#E5DEC9; --txt:#171614; --mut:#6E675C; --ok:#15803d; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; min-height:100dvh; background:var(--grad); background-color:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:15px; line-height:1.45; overflow-x:hidden; }
+    .hidden { display:none !important; }
+    .topbar { position:sticky; top:0; z-index:99; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px; background:color-mix(in srgb,var(--bg) 92%,transparent); backdrop-filter:blur(12px); border-bottom:1px solid var(--bd); }
+    .brand { font-weight:800; color:var(--gb); text-decoration:none; font-size:15px; }
+    .ctl { background:var(--card); color:var(--txt); border:1px solid var(--bd); border-radius:9px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; }
+    .wrap { max-width:720px; margin:0 auto; padding:12px 14px calc(32px + env(safe-area-inset-bottom,0px)); }
+    .card { background:var(--card); border:1px solid var(--bds); border-radius:14px; padding:15px; margin:11px 0; }
+    .gold-card { border-color:var(--bd); }
+    .gb { color:var(--gb); } .gold { color:var(--gold); } .mut { color:var(--mut); } .mono { font-family:ui-monospace,Menlo,monospace; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .g2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    @media (max-width:520px) { .g2 { grid-template-columns:1fr; } }
+    .stat { background:var(--el); border:1px solid var(--bds); border-radius:10px; padding:10px; text-align:center; }
+    .sv { font-size:20px; font-weight:800; color:var(--gb); } .sl { font-size:11px; color:var(--mut); }
+    label { display:block; font-size:12px; font-weight:600; color:var(--mut); margin-top:8px; }
+    input, select, textarea { width:100%; padding:10px 12px; margin-top:4px; background:var(--el); color:var(--txt); border:1px solid var(--bds); border-radius:10px; font-size:14px; font-family:inherit; outline:none; }
+    .btn { width:100%; border:none; border-radius:10px; padding:11px 14px; margin-top:10px; background:var(--gold); color:#11100C; font-weight:700; font-size:14px; cursor:pointer; }
+    .btn-o { background:transparent; color:var(--gb); border:1px solid var(--bd); }
+    .btn-sm { width:auto; margin-top:0; padding:7px 11px; font-size:12px; }
+    .rule { background:color-mix(in srgb,var(--gold) 10%,var(--card)); border:1px solid var(--bd); border-radius:12px; padding:11px; font-size:12px; margin-top:10px; }
+    .toast { position:fixed; bottom:calc(16px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); background:#171614; color:#F7EDCB; border:1px solid var(--gold); border-radius:10px; padding:10px 16px; font-size:13px; font-weight:600; z-index:999; max-width:92vw; text-align:center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">← होम · Features Hub</a>
+    <button type="button" class="ctl" id="themeBtn" onclick="toggleTheme()">Light</button>
+  </header>
+
+  <main class="wrap">
+    <section class="card gold-card">
+      <div class="row"><h2 class="gb" style="margin:0; font-size:17px;">लोकेशन, GPS, ETA व सरकारी नियम</h2><span class="mut" id="locSt" style="font-size:12px;">Ready</span></div>
+      <div class="g2" style="margin-top:6px;">
+        <input type="text" id="cityIn" placeholder="बीकानेर, जयपुर, दिल्ली, मुंबई..." />
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <button type="button" class="btn btn-sm" style="flex:1;" onclick="setCity()">सेट करें</button>
+          <button type="button" class="btn btn-o btn-sm" style="flex:1;" onclick="useGps()">लाइव GPS</button>
+        </div>
+      </div>
+      <div class="g2" style="margin-top:10px;">
+        <div class="stat"><div class="sv mono" id="dKm">~6.5 km</div><div class="sl">दूरी</div></div>
+        <div class="stat"><div class="sv mono" id="dEta">~23 mins</div><div class="sl">ETA समय</div></div>
+      </div>
+      <div id="rulesBox" class="rule"></div>
+    </section>
+
+    <section class="card gold-card">
+      <h2 class="gb" style="margin:0 0 6px; font-size:17px;">इलाके के अनुसार रेट कैलकुलेटर</h2>
+      <div class="g2">
+        <div><label>इलाका श्रेणी</label><select id="cTier" onchange="calc()"><option value="0.9">ग्रामीण (0.9x)</option><option value="1" selected>मध्यम शहर (1.0x)</option><option value="1.35">मेट्रो (1.35x)</option></select></div>
+        <div><label>जगह संख्या</label><select id="cSpace" onchange="calc()"><option value="1">1 जगह</option><option value="1.25">2 जगह (+25%)</option><option value="1.5">3+ जगह (+50%)</option></select></div>
+        <div><label>टेंट हाउस</label><select id="cTent" onchange="calc()"><option value="0">नहीं</option><option value="10000">कुर्सी/टेबल (₹10k)</option><option value="12000">शामियाना (₹12k)</option><option value="40000" selected>शाही मंडप (₹40k)</option><option value="120000">जर्मन हैंगर (₹1.2L)</option></select></div>
+        <div><label>DJ व साउंड</label><select id="cDj" onchange="calc()"><option value="0">नहीं</option><option value="7500">पार्टी साउंड (₹7.5k)</option><option value="18000" selected>5000W+ DJ (₹18k)</option><option value="45000">मेगा कॉन्सर्ट (₹45k)</option></select></div>
+        <div><label>बैंड बाजा</label><select id="cBand" onchange="calc()"><option value="0">नहीं</option><option value="2500">ढोल (₹2.5k)</option><option value="7000">ब्रास (₹7k)</option><option value="20000">वेडिंग बैंड (₹20k)</option><option value="45000">रॉयल बैंड (₹45k)</option></select></div>
+        <div><label>होटल / मैरिज गार्डन</label><select id="cVenue" onchange="calc()"><option value="0">नहीं</option><option value="15000">पार्टी हॉल (₹15k)</option><option value="30000">मैरिज लॉन (₹30k)</option><option value="120000">ग्रैंड गार्डन (₹1.2L)</option><option value="300000">पैलेस (₹3L)</option></select></div>
+      </div>
+      <label>कितने दिन?</label><input type="number" id="cDays" value="1" min="1" max="30" oninput="calc()" />
+      <div class="rule" style="text-align:center;">
+        <div class="mut">कुल अनुमानित बजट</div>
+        <div class="sv mono" style="font-size:26px;" id="cTot">₹ 58,000</div>
+        <div class="gold" id="cAdv">70% एडवांस: ₹ 40,600</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="gb" style="margin:0 0 6px; font-size:17px;">स्मार्ट इवेंट प्लानर</h2>
+      <textarea id="plIn" placeholder="जैसे: शादी 2 जगह मंडप + DJ + रॉयल बैंड..."></textarea>
+      <button type="button" class="btn" onclick="plan()">प्लान बनाएं</button>
+      <div id="plOut" class="rule hidden" style="white-space:pre-line;"></div>
+    </section>
+
+    <section id="privacy" class="card">
+      <h2 class="gb" style="margin:0 0 6px; font-size:16px;">Privacy Policy</h2>
+      <p class="mut" style="font-size:13px; margin:0;">आपका नाम, ईमेल और बुकिंग जानकारी केवल सेवा प्रदान करने के लिए उपयोग होती है। इस फ्री ऑफ़लाइन संस्करण में डेटा केवल आपके ब्राउज़र में सेव रहता है। हम कभी भी बैंक पासवर्ड या UPI PIN नहीं मांगते। संपर्क: <b id="supEmail">skeventspariwar@gmail.com</b></p>
+    </section>
+
+    <section id="terms" class="card">
+      <h2 class="gb" style="margin:0 0 6px; font-size:16px;">Terms &amp; Conditions</h2>
+      <p class="mut" style="font-size:13px; margin:0;">सभी बुकिंग 70% सत्यापित एडवांस के बाद ही कन्फर्म मानी जाएंगी। DJ, बैंड बाजा और वेन्यू के लिए स्थानीय पुलिस/सरकारी समय-सीमा (10 PM कटऑफ / NOC) का पालन अनिवार्य है।</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script>
+    const KEY = 'sk_events_pariwar_merged_v1';
+    const RULES = {
+      rajasthan: { r:'Rajasthan', c:'10:00 PM', p:'SDM/Police loudspeaker permission & marriage garden registration' },
+      delhi: { r:'Delhi NCR', c:'10:00 PM', p:'Delhi Police NOC, DPCC sound limit & fire safety exit' },
+      maharashtra: { r:'Maharashtra', c:'10:00 PM', p:'Local police permit; extended nights only on notified festival days' },
+      gujarat: { r:'Gujarat', c:'10:00 PM', p:'Police loudspeaker NOC & baraat traffic clearance' },
+      uttar: { r:'Uttar Pradesh', c:'10:00 PM', p:'DM/Police permission; strict limit near hospitals/schools' },
+      def: { r:'India (CPCB Central Rules)', c:'10:00 PM', p:'Local police loudspeaker NOC, fire safety & 112 emergency access' }
+    };
+    function getRule(loc) {
+      const l = (loc || '').toLowerCase();
+      if (/bikaner|jaipur|jodhpur|udaipur|sikar|rajasthan|ajmer|kota/.test(l)) return RULES.rajasthan;
+      if (/delhi|noida|gurgaon|gurugram|ncr/.test(l)) return RULES.delhi;
+      if (/mumbai|pune|nagpur|nashik|maharashtra/.test(l)) return RULES.maharashtra;
+      if (/ahmedabad|surat|vadodara|rajkot|gujarat/.test(l)) return RULES.gujarat;
+      if (/lucknow|kanpur|varanasi|agra|uttar/.test(l)) return RULES.uttar;
+      return RULES.def;
+    }
+    function def() { return { theme:'dark', location:'Bikaner', distKm:6.5, eta:'~23 mins', settings:{ email:'skeventspariwar@gmail.com' } }; }
+    function load() { try { const p = JSON.parse(localStorage.getItem(KEY) || 'null'); return p ? { ...def(), ...p, settings:{ ...def().settings, ...(p.settings||{}) } } : def(); } catch { return def(); } }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function inr(n) { return '₹ ' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 3000); }
+    let S = load();
+    function applyTheme() { document.body.classList.toggle('light-theme', S.theme === 'light'); document.getElementById('themeBtn').textContent = S.theme === 'light' ? 'Dark' : 'Light'; }
+    function toggleTheme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); }
+    function renderLoc() {
+      document.getElementById('cityIn').value = S.location || 'Bikaner';
+      document.getElementById('dKm').textContent = '~' + (S.distKm || 6.5) + ' km';
+      document.getElementById('dEta').textContent = S.eta || '~23 mins';
+      const r = getRule(S.location);
+      document.getElementById('rulesBox').innerHTML = '<b class="gb">' + esc(r.r) + ' सरकारी नियम:</b> DJ कटऑफ <b>' + esc(r.c) + '</b> · 55/45 dB · ' + esc(r.p) + ' · आपातकाल: <b>112</b>';
+      document.getElementById('supEmail').textContent = S.settings.email || 'skeventspariwar@gmail.com';
+    }
+    function updateEta(city, lat) {
+      S.location = city || 'Bikaner';
+      let dist = 6.5;
+      if (lat != null) dist = Math.max(1.8, Number((Math.abs(lat % 1) * 14 + 2).toFixed(1)));
+      else { let h = 0; for (let i = 0; i < S.location.length; i++) h = (h * 31 + S.location.charCodeAt(i)) % 28; dist = Number((2.5 + h * 0.85).toFixed(1)); }
+      const mins = Math.max(8, Math.round((dist / 25) * 60 + 8));
+      S.distKm = dist; S.eta = mins >= 60 ? '~' + Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : '~' + mins + ' mins';
+      save(); renderLoc();
+    }
+    function setCity() { const v = document.getElementById('cityIn').value.trim(); if (!v) return; document.getElementById('locSt').textContent = 'Set'; updateEta(v, null); toast('लोकेशन अपडेट: ' + v); }
+    function useGps() {
+      if (!navigator.geolocation) { toast('GPS उपलब्ध नहीं है।'); return; }
+      navigator.geolocation.getCurrentPosition(p => { document.getElementById('locSt').textContent = 'GPS Active'; updateEta(document.getElementById('cityIn').value.trim() || 'Live GPS', p.coords.latitude); toast('GPS अपडेट हुआ।'); }, () => toast('GPS अनुमति नहीं मिली।'), { timeout:8000 });
+    }
+    function calc() {
+      const sum = Number(document.getElementById('cTent').value) + Number(document.getElementById('cDj').value) + Number(document.getElementById('cBand').value) + Number(document.getElementById('cVenue').value);
+      const tot = Math.round(sum * Number(document.getElementById('cTier').value) * Number(document.getElementById('cSpace').value) * Math.max(1, Number(document.getElementById('cDays').value) || 1));
+      document.getElementById('cTot').textContent = inr(tot);
+      document.getElementById('cAdv').textContent = '70% एडवांस: ' + inr(Math.round(tot * 0.7));
+    }
+    function plan() {
+      const q = document.getElementById('plIn').value.toLowerCase();
+      const sp = /2|दो/.test(q) ? 1.25 : (/3|तीन/.test(q) ? 1.5 : 1);
+      const tent = /जर्मन|hangar/.test(q) ? 120000 : (/शादी|मंडप|wedding/.test(q) ? 40000 : 12000);
+      const dj = /मेगा|mega/.test(q) ? 45000 : 18000;
+      const band = /रॉयल|royal/.test(q) ? 45000 : (/बैंड|ढोल|band|dhol/.test(q) ? 7000 : 0);
+      const venue = /गार्डन|garden|रिसॉर्ट/.test(q) ? 120000 : 0;
+      const tot = Math.round((tent + dj + band + venue) * sp), r = getRule(S.location);
+      const out = document.getElementById('plOut'); out.classList.remove('hidden');
+      out.textContent = 'अनुमानित बजट (' + S.location + '):\n• टेंट: ' + inr(tent) + '\n• DJ/साउंड: ' + inr(dj) + (band ? '\n• बैंड बाजा: ' + inr(band) : '') + (venue ? '\n• मैरिज गार्डन: ' + inr(venue) : '') + '\n• कुल: ' + inr(tot) + '\n• 70% एडवांस: ' + inr(Math.round(tot * 0.7)) + '\n• नियम (' + r.r + '): कटऑफ ' + r.c + ', ' + r.p;
+    }
+    applyTheme(); renderLoc(); calc();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SK Events" />
+  <title>SK Events Pariwar</title>
+  <style>
+    :root {
+      --bg: #0B0B0E;
+      --bg-radial: radial-gradient(circle at top center, #241d0b 0%, #0B0B0E 60%);
+      --card: #141318;
+      --elevated: #1B1A20;
+      --gold: #D5AA36;
+      --gold-bright: #F7EDCB;
+      --gold-dark: #9E7616;
+      --border: rgba(213, 170, 54, 0.35);
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --text: #F4F2EC;
+      --muted: #A39E93;
+      --success: #4ade80;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+    body.light-theme {
+      --bg: #F8F6F1;
+      --bg-radial: radial-gradient(circle at top center, #f4e7c1 0%, #F8F6F1 62%);
+      --card: #FFFFFF;
+      --elevated: #FAF8F4;
+      --gold: #B88C1E;
+      --gold-bright: #725013;
+      --gold-dark: #8F6504;
+      --border: rgba(184, 140, 30, 0.38);
+      --border-soft: #E5DEC9;
+      --text: #171614;
+      --muted: #6E675C;
+      --success: #15803d;
+      --danger: #dc2626;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg-radial);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+    .gold { color: var(--gold); }
+    .gold-bright { color: var(--gold-bright); }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 800; font-size: 16px; color: var(--gold-bright); letter-spacing: 0.02em; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .chip-ctl {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px 14px calc(32px + env(safe-area-inset-bottom, 0px)); }
+    .card {
+      background: var(--card); border: 1px solid var(--border-soft); border-radius: 14px;
+      padding: 16px; margin: 12px 0;
+    }
+    .card-gold { border-color: var(--border); }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .stat-box { background: var(--elevated); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--gold-bright); }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
+    .wallet-big { font-size: 32px; font-weight: 800; color: var(--gold-bright); margin: 4px 0; }
+    label.lbl { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 8px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; margin-top: 4px;
+      background: var(--elevated); color: var(--text);
+      border: 1px solid var(--border-soft); border-radius: 10px;
+      font-size: 14px; font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    textarea { min-height: 76px; resize: vertical; }
+    .btn {
+      width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 12px 14px; margin-top: 10px;
+      background: var(--gold); color: #11100C; font-weight: 700; font-size: 14px;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn-outline { background: transparent; color: var(--gold-bright); border: 1px solid var(--border); }
+    .btn-green { background: #15803d; color: #fff; }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); }
+    .btn-sm { width: auto; margin-top: 0; padding: 7px 11px; font-size: 12px; }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 10px; }
+    @media (max-width: 520px) { .menu-grid { grid-template-columns: 1fr; } }
+    .menu-item {
+      background: var(--card); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 13px; text-align: left; color: var(--text); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .menu-item:hover { border-color: var(--gold); }
+    .menu-title { font-weight: 700; font-size: 14px; }
+    .menu-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pkg-item {
+      background: var(--elevated); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 12px; margin-top: 8px; cursor: pointer;
+    }
+    .pkg-item.selected { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--elevated)); }
+    .pkg-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-soft); flex-shrink: 0; }
+    .price-tag { font-size: 12px; font-weight: 800; color: var(--gold-bright); white-space: nowrap; }
+    .rule-box {
+      background: color-mix(in srgb, var(--gold) 9%, var(--card));
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: var(--elevated); border: 1px solid var(--border-soft); color: var(--text);
+      border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { border-color: var(--gold); color: var(--gold-bright); }
+    .list-item {
+      background: var(--elevated); border: 1px solid var(--border-soft); border-radius: 10px;
+      padding: 12px; margin-top: 8px; font-size: 13px;
+    }
+    .badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .b-ok { color: var(--success); }
+    .b-warn { color: var(--warn); }
+    .b-bad { color: var(--danger); }
+    .toast {
+      position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+      z-index: 9999; background: #171614; color: #F7EDCB; border: 1px solid var(--gold);
+      border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45); max-width: 92vw; text-align: center;
+    }
+    .photos-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .photos-row img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-soft); }
+    .stars { display: inline-flex; gap: 4px; font-size: 20px; cursor: pointer; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 12px; color: var(--muted); padding: 16px 0 6px; }
+    .footer-links button { background: none; border: none; color: inherit; cursor: pointer; text-decoration: underline; padding: 0; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand" id="topBrand">SK EVENTS PARIWAR</span>
+    <div class="top-actions">
+      <button type="button" class="chip-ctl" onclick="openShare()">Share</button>
+      <select id="langSelect" class="chip-ctl" onchange="setLanguage(this.value)" aria-label="Language">
+        <option value="hi">हिन्दी (HI)</option>
+        <option value="en">English (EN)</option>
+        <option value="mr">मराठी (MR)</option>
+        <option value="gu">ગુજરાતી (GU)</option>
+        <option value="pa">ਪੰਜਾਬੀ (PA)</option>
+        <option value="ta">தமிழ் (TA)</option>
+        <option value="te">తెలుగు (TE)</option>
+        <option value="kn">ಕನ್ನಡ (KN)</option>
+        <option value="ml">മലയാളം (ML)</option>
+        <option value="bn">বাংলা (BN)</option>
+        <option value="or">ଓଡ଼ିଆ (OR)</option>
+        <option value="as">অসমীয়া (AS)</option>
+      </select>
+      <button type="button" id="themeBtn" class="chip-ctl" onclick="toggleTheme()">Light</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LOGIN -->
+    <section id="view-login" class="card card-gold" style="margin-top: 24px;">
+      <h1 class="gold-bright" style="margin: 0 0 6px; font-size: 24px;" data-t="brand">SK EVENTS PARIWAR</h1>
+      <p class="muted" style="margin: 0 0 14px; font-size: 13px;" data-t="loginSub">टेंट हाउस, डीजे/साउंड, बैंड बाजा, होटल व मैरिज गार्डन बुकिंग पोर्टल</p>
+      <label class="lbl" data-t="nameLbl">आपका नाम (Name)</label>
+      <input type="text" id="loginName" placeholder="e.g., Rajesh Sharma" maxlength="80" />
+      <label class="lbl" data-t="phoneLbl">मोबाइल नंबर (Optional)</label>
+      <input type="tel" id="loginPhone" placeholder="10-digit mobile number" maxlength="10" />
+      <label class="lbl">Gmail ID (@gmail.com)</label>
+      <input type="email" id="loginEmail" placeholder="example@gmail.com" maxlength="120" />
+      <button type="button" class="btn" onclick="continueLogin()" data-t="enterBtn">सुरक्षित प्रवेश करें →</button>
+      <div class="footer-links">
+        <button type="button" onclick="openLegal('privacy')">Privacy Policy</button>
+        <button type="button" onclick="openLegal('terms')">Terms &amp; Conditions</button>
+        <button type="button" onclick="openLegal('refund')">70% Advance &amp; Refund</button>
+      </div>
+    </section>
+
+    <!-- ROLE SELECTOR -->
+    <section id="view-role" class="hidden">
+      <div class="card card-gold">
+        <h2 class="gold-bright" style="margin: 0 0 6px;" data-t="whatToDo">आप क्या करना चाहते हैं?</h2>
+        <div class="pkg-item" onclick="selectRole('take')">
+          <div class="menu-title" data-t="takeTitle">आप सर्विस लेना चाहते हैं (Customer)</div>
+          <div class="menu-sub" data-t="takeSub">कम रेट से शुरू करके टेंट, डीजे, बैंड बाजा व मैरिज गार्डन बुक करें</div>
+        </div>
+        <div class="pkg-item" onclick="selectRole('give')">
+          <div class="menu-title" data-t="giveTitle">आप सर्विस देना चाहते हैं (Partner)</div>
+          <div class="menu-sub" data-t="giveSub">नए पैकेज, रेट और फोटो जोड़ें व बुकिंग संभालें</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="hidden">
+      <div class="card card-gold">
+        <div class="row-between">
+          <span class="badge gold" id="roleBadge">Customer Mode</span>
+          <span class="muted" style="font-size: 12px;" data-t="walletLbl">वॉलेट बैलेंस</span>
+        </div>
+        <div class="wallet-big mono" id="walletDisplay">₹ 0.00</div>
+        <div class="muted" style="font-size: 12px;" id="userDisplay"></div>
+        <div class="grid-3" style="margin-top: 12px;">
+          <div class="stat-box"><div class="stat-val mono" id="statBookings">0</div><div class="stat-lbl" data-t="bookingsStat">बुकिंग</div></div>
+          <div class="stat-box"><div class="stat-val mono" id="statTracking">0</div><div class="stat-lbl" data-t="trackStat">ट्रैकिंग</div></div>
+          <div class="stat-box"><div class="stat-val mono" id="statReviews">0</div><div class="stat-lbl">रेटिंग</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <strong class="gold-bright" data-t="locTitle">लोकेशन, दूरी व ETA मीटर</strong>
+          <span class="badge b-ok" id="locBadge">Ready</span>
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+          <input type="text" id="locInput" placeholder="शहर लिखें (बीकानेर, जयपुर, दिल्ली, मुंबई...)" value="Bikaner" />
+          <div style="display:flex; gap:6px; margin-top:4px;">
+            <button type="button" class="btn btn-sm" style="flex:1;" onclick="setManualCity()">सेट करें</button>
+            <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="fetchGps()">लाइव GPS</button>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 10px;">
+          <div class="stat-box"><div class="stat-val mono" id="etaDist">~6.5 km</div><div class="stat-lbl">दूरी</div></div>
+          <div class="stat-box"><div class="stat-val mono" id="etaTime">~23 mins</div><div class="stat-lbl">ETA समय</div></div>
+        </div>
+      </div>
+
+      <div id="dashGovtRules" class="rule-box"></div>
+
+      <div class="menu-grid">
+        <button type="button" class="menu-item" onclick="openCategory('tent')"><div><div class="menu-title">टेंट हाउस व मंडप</div><div class="menu-sub">₹5k से ₹2.5L+ (कम से ज्यादा)</div></div><span class="gold">→</span></button>
+        <button type="button" class="menu-item" onclick="openCategory('dj')"><div><div class="menu-title">DJ व साउंड सिस्टम</div><div class="menu-sub">₹5k से ₹90k+</div></div><span class="gold">→</span></button>
+        <button type="button" class="menu-item" onclick="openCategory('band')"><div><div class="menu-title">बैंड बाजा व बारात (12 प्रकार)</div><div class="menu-sub">ढोल ₹2.5k से रॉयल ऑर्केस्ट्रा</div></div><span class="gold">→</span></button>
+        <button type="button" class="menu-item" onclick="openCategory('venue')"><div><div class="menu-title">होटल व मैरिज गार्डन (10 प्रकार)</div><div class="menu-sub">हॉल ₹8k से 5-स्टार रिसॉर्ट</div></div><span class="gold">→</span></button>
+        <button type="button" class="menu-item" onclick="openView('calc')"><div><div class="menu-title">रेट कैलकुलेटर</div><div class="menu-sub">70% एडवांस व इलाका रेट</div></div><span class="gold">→</span></button>
+        <button type="button" class="menu-item" onclick="openView('bookings')"><div><div class="menu-title">बुकिंग्स व UPI 70% पेमेंट</div><div class="menu-sub">UTR, रेट एडिट व रसीद</div></div><span class="gold">→</span></button>
+        <button type="button" class="menu-item" onclick="openView('tracking')"><div><div class="menu-title">लाइव ट्रैकिंग</div><div class="menu-sub">गाड़ी व सेटअप स्थिति</div></div><span class="gold">→</span></button>
+        <button type="button" class="menu-item" onclick="openView('reviews')"><div><div class="menu-title">रेटिंग व शिकायत</div><div class="menu-sub">स्टार रिव्यू व सपोर्ट टिकट</div></div><span class="gold">→</span></button>
+        <button type="button" class="menu-item" onclick="openView('planner')"><div><div class="menu-title">स्मार्ट इवेंट प्लानर</div><div class="menu-sub">बजट व नियम चेकलिस्ट</div></div><span class="gold">→</span></button>
+        <button type="button" class="menu-item" style="border-color: var(--danger);" onclick="openView('admin')"><div><div class="menu-title">एडमिन कंट्रोल पैनल</div><div class="menu-sub">पासकोड से सुरक्षित · UPI सेटिंग्स</div></div><span class="b-bad">→</span></button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openView('role')">मोड बदलें (लेना / देना)</button>
+        <a id="dashWaLink" class="btn btn-green btn-sm hidden" target="_blank" rel="noreferrer">WhatsApp सहायता</a>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openLegal('privacy')">पॉलिसी व नियम</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="logout()">लॉगआउट</button>
+      </div>
+    </section>
+
+    <!-- CATEGORY (TENT / DJ / BAND / VENUE) -->
+    <section id="view-category" class="hidden">
+      <button type="button" class="chip-ctl" onclick="openView('dashboard')">← डैशबोर्ड</button>
+      <div class="card card-gold">
+        <div class="row-between">
+          <h2 id="catTitle" class="gold-bright" style="margin:0;">पैकेज</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddPkgForm()">+ पैकेज / फोटो जोड़ें</button>
+        </div>
+        <p class="muted" style="font-size:12px; margin:4px 0 8px;">कम रेट से शुरू, नीचे बढ़ते क्रम में (Low → High)</p>
+        <div id="catGovtRules" class="rule-box" style="margin-bottom:10px;"></div>
+        <input type="text" id="catSearch" placeholder="सर्च करें (ढोल, मंडप, होटल, गार्डन...)" oninput="renderPackages()" />
+
+        <!-- Add Custom Package -->
+        <div id="addPkgBox" class="card hidden" style="background: var(--elevated); border-color: var(--gold);">
+          <strong class="gold-bright" style="font-size:13px;">नया पैकेज / रेट व फोटो जोड़ें</strong>
+          <input type="text" id="newPkgName" placeholder="पैकेज नाम" maxlength="100" />
+          <div class="grid-2">
+            <input type="number" id="newPkgPrice" placeholder="बेस रेट (₹)" min="500" />
+            <input type="text" id="newPkgCap" placeholder="क्षमता (जैसे: 200 लोग)" />
+          </div>
+          <input type="text" id="newPkgDesc" placeholder="संक्षिप्त विवरण" maxlength="200" />
+          <label class="lbl">फोटो अपलोड करें (Optional)</label>
+          <input type="file" id="newPkgPhoto" accept="image/*" />
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-sm" onclick="addCustomPackage()">सेव करें</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddPkgForm()">रद्द करें</button>
+          </div>
+        </div>
+
+        <div id="pkgList"></div>
+      </div>
+
+      <!-- Booking Form -->
+      <div class="card card-gold">
+        <h3 class="gold-bright" style="margin:0 0 8px;">बुकिंग कन्फर्म करें (70% एडवांस नीति)</h3>
+        <label class="lbl">चुना हुआ पैकेज</label>
+        <input type="text" id="bkPkgName" placeholder="पैकेज चुनें या लिखें" maxlength="160" />
+        <div class="grid-2">
+          <div><label class="lbl">इवेंट तारीख</label><input type="date" id="bkDate" /></div>
+          <div><label class="lbl">कितने दिन?</label><input type="number" id="bkDays" value="1" min="1" max="30" oninput="updateBookingTotals()" /></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="lbl">रेट कम/ज्यादा करें (₹ प्रति दिन)</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="chip-ctl" onclick="nudgeRate(-1000)">−1k</button>
+              <input type="number" id="bkRate" value="5000" min="500" oninput="updateBookingTotals()" />
+              <button type="button" class="chip-ctl" onclick="nudgeRate(1000)">+1k</button>
+            </div>
+          </div>
+          <div>
+            <label class="lbl">कितनी जगह / एरिया?</label>
+            <select id="bkSpaces" onchange="updateBookingTotals()">
+              <option value="1">1 जगह (1x)</option>
+              <option value="1.25">2 जगह (+25%)</option>
+              <option value="1.5">3+ जगह (+50%)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div><label class="lbl">मेहमान संख्या</label><input type="number" id="bkGuests" value="150" min="10" /></div>
+          <div><label class="lbl">रेट नोट (छूट / कारण)</label><input type="text" id="bkRateNote" placeholder="e.g. Discount requested" maxlength="160" /></div>
+        </div>
+        <label class="lbl">वेन्यू / रेफरेंस फोटो लगाएं (अधिकतम 3)</label>
+        <input type="file" id="bkPhotos" accept="image/*" multiple />
+        <label class="lbl">नोट्स / टाइमिंग</label>
+        <textarea id="bkNotes" placeholder="गेट साइज, रंग, टाइमिंग, जनरेटर आवश्यकता..." maxlength="400"></textarea>
+
+        <div class="rule-box" style="margin-top:10px;">
+          <div class="row-between"><span>अनुमानित कुल राशि:</span><strong class="mono" id="bkTotalDisp">₹ 5,000</strong></div>
+          <div class="row-between" style="margin-top:4px;"><span>70% एडवांस देय (UPI से):</span><strong class="mono gold-bright" id="bkAdvDisp">₹ 3,500</strong></div>
+        </div>
+        <button type="button" class="btn" onclick="submitBooking()">बुकिंग दर्ज करें → UPI 70% पेमेंट</button>
+      </div>
+    </section>
+
+    <!-- BOOKINGS & UPI PAYMENT -->
+    <section id="view-bookings" class="hidden">
+      <button type="button" class="chip-ctl" onclick="openView('dashboard')">← डैशबोर्ड</button>
+      <div class="card card-gold">
+        <h2 class="gold-bright" style="margin:0 0 6px;">मेरी बुकिंग्स व 70% UPI पेमेंट</h2>
+        <p class="muted" style="font-size:12px; margin:0 0 8px;">UPI से 70% एडवांस भेजें और 12 अंकों का UTR दर्ज करें ताकि Admin पुष्टि कर सके।</p>
+        <div id="bookingsList"></div>
+      </div>
+
+      <div id="upiModal" class="card card-gold hidden" style="border-color: var(--gold);">
+        <div class="row-between">
+          <h3 class="gold-bright" style="margin:0;">UPI 70% एडवांस पेमेंट</h3>
+          <button type="button" class="chip-ctl" onclick="closeUpiModal()">✕</button>
+        </div>
+        <p id="upiModalInfo" style="font-size:13px; margin:8px 0;"></p>
+        <div id="upiPayBlock"></div>
+        <label class="lbl">UPI UTR / Transaction Reference ID</label>
+        <input type="text" id="upiUtrInput" placeholder="e.g., 435612345678" maxlength="32" />
+        <button type="button" class="btn" onclick="submitUtr()">UTR सबमिट करें</button>
+      </div>
+    </section>
+
+    <!-- CALCULATOR -->
+    <section id="view-calc" class="hidden">
+      <button type="button" class="chip-ctl" onclick="openView('dashboard')">← डैशबोर्ड</button>
+      <div class="card card-gold">
+        <h2 class="gold-bright" style="margin:0 0 8px;">इलाके के अनुसार रेट कैलकुलेटर</h2>
+        <div class="grid-2">
+          <div>
+            <label class="lbl">इलाका श्रेणी</label>
+            <select id="calcTier" onchange="runCalc()">
+              <option value="0.9">ग्रामीण / कस्बा (0.9x)</option>
+              <option value="1" selected>मध्यम शहर / जिला (1.0x)</option>
+              <option value="1.35">मेट्रो / बड़ा शहर (1.35x)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">जगह संख्या</label>
+            <select id="calcSpace" onchange="runCalc()">
+              <option value="1" selected>1 जगह</option>
+              <option value="1.25">2 जगह (+25%)</option>
+              <option value="1.5">3+ जगह (+50%)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">टेंट हाउस</label>
+            <select id="calcTent" onchange="runCalc()">
+              <option value="0">नहीं</option>
+              <option value="10000">कुर्सी/टेबल (₹10k)</option>
+              <option value="12000">शामियाना (₹12k)</option>
+              <option value="40000" selected>शाही मंडप (₹40k)</option>
+              <option value="120000">जर्मन हैंगर (₹1.2L)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">DJ व साउंड</label>
+            <select id="calcDj" onchange="runCalc()">
+              <option value="0">नहीं</option>
+              <option value="7500">पार्टी साउंड (₹7.5k)</option>
+              <option value="18000" selected>5000W+ DJ (₹18k)</option>
+              <option value="45000">मेगा कॉन्सर्ट (₹45k)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">बैंड बाजा</label>
+            <select id="calcBand" onchange="runCalc()">
+              <option value="0">नहीं</option>
+              <option value="2500">ढोल-ताशा (₹2.5k)</option>
+              <option value="7000">लोकल ब्रास (₹7k)</option>
+              <option value="20000">फुल वेडिंग ब्रास (₹20k)</option>
+              <option value="45000">रॉयल बैंड + विंटेज कार (₹45k)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">होटल / मैरिज गार्डन</label>
+            <select id="calcVenue" onchange="runCalc()">
+              <option value="0">नहीं</option>
+              <option value="15000">पार्टी हॉल (₹15k)</option>
+              <option value="30000">मैरिज लॉन (₹30k)</option>
+              <option value="120000">ग्रैंड गार्डन (₹1.2L)</option>
+              <option value="300000">हेरिटेज पैलेस (₹3L)</option>
+            </select>
+          </div>
+        </div>
+        <label class="lbl">कितने दिन?</label>
+        <input type="number" id="calcDays" value="1" min="1" max="30" oninput="runCalc()" />
+        <div class="rule-box" style="margin-top:12px; text-align:center;">
+          <div class="muted">अनुमानित कुल बजट</div>
+          <div class="wallet-big mono" id="calcTotal">₹ 58,000</div>
+          <div class="gold" id="calcAdv">70% एडवांस: ₹ 40,600</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACKING -->
+    <section id="view-tracking" class="hidden">
+      <button type="button" class="chip-ctl" onclick="openView('dashboard')">← डैशबोर्ड</button>
+      <div class="card card-gold">
+        <h2 class="gold-bright" style="margin:0 0 8px;">लाइव ट्रैकिंग व डिस्पैच</h2>
+        <div class="grid-2">
+          <input type="text" id="trUnit" placeholder="यूनिट / ट्रक का नाम" />
+          <input type="text" id="trVehicle" placeholder="गाड़ी नंबर (e.g. RJ-07-GA-1234)" />
+        </div>
+        <select id="trStage">
+          <option value="Packed">पैकिंग तैयार (Packed)</option>
+          <option value="Dispatched">गोदाम से रवाना (Dispatched)</option>
+          <option value="En Route">रास्ते में (En Route)</option>
+          <option value="Arrived">इवेंट स्थल पर पहुँचा (Arrived)</option>
+          <option value="Setup Done">सेटअप पूरा (Setup Done)</option>
+        </select>
+        <button type="button" class="btn" onclick="addTracking()">ट्रैकिंग जोड़ें</button>
+        <div id="trackingList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- REVIEWS & COMPLAINTS -->
+    <section id="view-reviews" class="hidden">
+      <button type="button" class="chip-ctl" onclick="openView('dashboard')">← डैशबोर्ड</button>
+      <div class="card card-gold">
+        <h2 class="gold-bright" style="margin:0 0 8px;">रेटिंग व फीडबैक</h2>
+        <div class="stars" id="starPicker">
+          <span onclick="setStar(1)">★</span><span onclick="setStar(2)">★</span><span onclick="setStar(3)">★</span><span onclick="setStar(4)">★</span><span onclick="setStar(5)">★</span>
+        </div>
+        <input type="text" id="revTarget" placeholder="सर्विस / पैकेज नाम" />
+        <textarea id="revText" placeholder="अपना अनुभव लिखें..."></textarea>
+        <button type="button" class="btn" onclick="addReview()">रेटिंग पोस्ट करें</button>
+        <div id="reviewsList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="gold-bright" style="margin:0 0 8px;">शिकायत दर्ज करें (Complaint Ticket)</h2>
+        <select id="cmpCat">
+          <option>Late Arrival</option>
+          <option>Quality Issue</option>
+          <option>Billing &amp; Refund</option>
+          <option>Crew Behavior</option>
+          <option>Other</option>
+        </select>
+        <input type="text" id="cmpRef" placeholder="बुकिंग नंबर (Optional)" />
+        <textarea id="cmpText" placeholder="अपनी समस्या विस्तार से लिखें..."></textarea>
+        <button type="button" class="btn btn-danger" onclick="addComplaint()">शिकायत भेजें</button>
+        <div id="complaintsList"></div>
+      </div>
+    </section>
+
+    <!-- SMART PLANNER -->
+    <section id="view-planner" class="hidden">
+      <button type="button" class="chip-ctl" onclick="openView('dashboard')">← डैशबोर्ड</button>
+      <div class="card card-gold">
+        <h2 class="gold-bright" style="margin:0 0 8px;">स्मार्ट इवेंट प्लानर</h2>
+        <div class="chip-row">
+          <button type="button" class="chip" onclick="presetPlan('शादी 2 जगह मंडप + DJ + बैंड')">शादी पैकेज</button>
+          <button type="button" class="chip" onclick="presetPlan('हल्दी और पार्टी साउंड + ढोल')">हल्दी / पार्टी</button>
+          <button type="button" class="chip" onclick="presetPlan('रॉयल मैरिज गार्डन + जर्मन हैंगर')">रॉयल वेडिंग</button>
+        </div>
+        <textarea id="planInput" placeholder="बताइए कैसा फंक्शन है, कितने लोग और कितने दिन..."></textarea>
+        <button type="button" class="btn" onclick="runPlanner()">प्लान बनाएं</button>
+        <div id="planOutput" class="rule-box hidden" style="margin-top:10px; white-space:pre-line;"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL (SHA-256 HASHED PASSCODE + LOCKOUT) -->
+    <section id="view-admin" class="hidden">
+      <button type="button" class="chip-ctl" onclick="openView('dashboard')">← डैशबोर्ड</button>
+      <div id="adminLockBox" class="card card-gold">
+        <h2 class="gold-bright" style="margin:0 0 6px;" id="adminAuthTitle">एडमिन सुरक्षा लॉक</h2>
+        <p class="muted" style="font-size:12px; margin:0 0 8px;" id="adminAuthHint">पहली बार अपना सुरक्षित पासकोड सेट करें (कम से कम 6 अक्षर)। 5 गलत प्रयास पर 15 मिनट लॉक।</p>
+        <input type="password" id="adminPassInput" placeholder="Admin पासकोड दर्ज करें" maxlength="64" />
+        <input type="password" id="adminPassConfirm" class="hidden" placeholder="पासकोड दोबारा दर्ज करें" maxlength="64" />
+        <button type="button" class="btn" onclick="submitAdminAuth()">अनलॉक करें</button>
+      </div>
+
+      <div id="adminBody" class="hidden">
+        <div class="card card-gold">
+          <div class="row-between">
+            <h2 class="gold-bright" style="margin:0;">व्यापार, WhatsApp व UPI सेटिंग्स</h2>
+            <button type="button" class="chip-ctl" onclick="lockAdmin()">लॉक करें</button>
+          </div>
+          <label class="lbl">बिजनेस नाम</label>
+          <input type="text" id="setBizName" maxlength="80" />
+          <label class="lbl">WhatsApp नंबर (91 सहित, जैसे 9198XXXXXXXX)</label>
+          <input type="tel" id="setWa" maxlength="15" />
+          <div class="grid-2">
+            <div><label class="lbl">आधिकारिक UPI ID</label><input type="text" id="setUpi" placeholder="name@okaxis" maxlength="80" /></div>
+            <div><label class="lbl">UPI प्राप्तकर्ता नाम</label><input type="text" id="setUpiName" maxlength="80" /></div>
+          </div>
+          <label class="lbl">सपोर्ट ईमेल</label>
+          <input type="email" id="setEmail" maxlength="120" />
+          <button type="button" class="btn" onclick="saveSettings()">सेटिंग्स सेव करें</button>
+        </div>
+
+        <div class="card">
+          <h3 class="gold-bright" style="margin:0 0 6px;">वॉलेट बैलेंस सेट करें (Admin Verified)</h3>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="adminWalletVal" min="0" placeholder="₹ राशि" />
+            <button type="button" class="btn btn-sm" onclick="adminSetWallet()">अपडेट</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h3 class="gold-bright" style="margin:0;">70% एडवांस UTR सत्यापन</h3>
+            <button type="button" class="chip-ctl" onclick="exportCsv()">CSV डाउनलोड</button>
+          </div>
+          <div id="adminBookingsList"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="gold-bright" style="margin:0 0 6px;">शिकायत समाधान कतार</h3>
+          <div id="adminComplaintsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEGAL -->
+    <section id="view-legal" class="hidden">
+      <button type="button" class="chip-ctl" onclick="backFromLegal()">← वापस</button>
+      <div class="card card-gold">
+        <div class="chip-row" style="margin-top:0;">
+          <button type="button" class="chip" id="leg-privacy" onclick="openLegal('privacy')">Privacy Policy</button>
+          <button type="button" class="chip" id="leg-terms" onclick="openLegal('terms')">Terms &amp; Conditions</button>
+          <button type="button" class="chip" id="leg-refund" onclick="openLegal('refund')">70% Advance &amp; Refund</button>
+        </div>
+        <div id="legalContent" style="margin-top:12px; font-size:13px; line-height:1.6;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORE_KEY = 'sk_events_pariwar_merged_v1';
+    const ADVANCE_RATE = 0.7;
+    const I18N = {
+      hi: { brand: 'SK EVENTS PARIWAR', loginSub: 'टेंट हाउस, डीजे/साउंड, बैंड बाजा, होटल व मैरिज गार्डन बुकिंग पोर्टल', nameLbl: 'आपका नाम (Name)', phoneLbl: 'मोबाइल नंबर (Optional)', enterBtn: 'सुरक्षित प्रवेश करें →', whatToDo: 'आप क्या करना चाहते हैं?', takeTitle: 'आप सर्विस लेना चाहते हैं (Customer)', takeSub: 'कम रेट से शुरू करके टेंट, डीजे, बैंड बाजा व मैरिज गार्डन बुक करें', giveTitle: 'आप सर्विस देना चाहते हैं (Partner)', giveSub: 'नए पैकेज, रेट और फोटो जोड़ें व बुकिंग संभालें', walletLbl: 'वॉलेट बैलेंस', bookingsStat: 'बुकिंग', trackStat: 'ट्रैकिंग', locTitle: 'लोकेशन, दूरी व ETA मीटर' },
+      en: { brand: 'SK EVENTS PARIWAR', loginSub: 'Tent House, DJ/Sound, Band Baja, Hotels & Marriage Gardens Booking Portal', nameLbl: 'Your Name', phoneLbl: 'Mobile Number (Optional)', enterBtn: 'Enter Portal →', whatToDo: 'What would you like to do?', takeTitle: 'I Want to Book a Service (Customer)', takeSub: 'Browse options sorted low to high and pay 70% advance via UPI', giveTitle: 'I Provide Services (Partner)', giveSub: 'Add packages, update rates/photos and manage bookings', walletLbl: 'Wallet Balance', bookingsStat: 'Bookings', trackStat: 'Tracking', locTitle: 'Location, Distance & ETA Meter' }
+    };
+
+    const DEFAULT_PACKAGES = [
+      // Tent (low to high)
+      { id:'t1', cat:'tent', name:'कुर्सी, टेबल व लाइटिंग (Chairs & Lighting)', desc:'50–100 मेहमान', base:5000, label:'₹5,000 – ₹18,000' },
+      { id:'t2', cat:'tent', name:'शामियाना व कूलर सेटअप', desc:'100–250 मेहमान', base:8000, label:'₹8,000 – ₹15,000' },
+      { id:'t3', cat:'tent', name:'शाही मंडप व स्टेज सजावट', desc:'250–600 मेहमान', base:25000, label:'₹25,000 – ₹60,000' },
+      { id:'t4', cat:'tent', name:'जर्मन हैंगर / AC पंडाल', desc:'600–2000+ मेहमान', base:80000, label:'₹80,000 – ₹2,50,000+' },
+      // DJ (low to high)
+      { id:'d1', cat:'dj', name:'पार्टी साउंड (2000W–3000W)', desc:'50–150 मेहमान', base:5000, label:'₹5,000 – ₹10,000' },
+      { id:'d2', cat:'dj', name:'5000W+ DJ सिस्टम', desc:'150–500 मेहमान', base:12000, label:'₹12,000 – ₹25,000' },
+      { id:'d3', cat:'dj', name:'LED वॉल व डांस फ्लोर', desc:'250–700 मेहमान', base:18000, label:'₹18,000 – ₹45,000' },
+      { id:'d4', cat:'dj', name:'मेगा कॉन्सर्ट / बारात रिग', desc:'800–3000+ मेहमान', base:35000, label:'₹35,000 – ₹90,000+' },
+      // Band Baja (all 12 types, low to high)
+      { id:'b1', cat:'band', name:'ढोल व ताशा पार्टी (2 ढोल)', desc:'स्वागत व हल्दी', base:2500, label:'₹2,500 – ₹6,000' },
+      { id:'b2', cat:'band', name:'पंजाबी ढोल व भांगड़ा ग्रुप', desc:'बारात व संगीत', base:4000, label:'₹4,000 – ₹10,000' },
+      { id:'b3', cat:'band', name:'नाशिक ढोल व तुतारी बैंड', desc:'धमाकेदार एंट्री', base:5000, label:'₹5,000 – ₹14,000' },
+      { id:'b4', cat:'band', name:'लोकल ब्रास बैंड (5–7 सदस्य)', desc:'बजट शादी बारात', base:7000, label:'₹7,000 – ₹15,000' },
+      { id:'b5', cat:'band', name:'बैगपाइपर / फौजी बैंड', desc:'शाही स्वागत मार्च', base:10000, label:'₹10,000 – ₹22,000' },
+      { id:'b6', cat:'band', name:'शहनाई व नगाड़ा पार्टी', desc:'मंडप व फेरे', base:12000, label:'₹12,000 – ₹25,000' },
+      { id:'b7', cat:'band', name:'राजस्थानी लोक संगीत (लंगा/मांगणियार)', desc:'पारंपरिक स्वागत', base:15000, label:'₹15,000 – ₹35,000' },
+      { id:'b8', cat:'band', name:'घोड़ी, बग्गी व छतर लवाजमा', desc:'LED छतर सहित', base:18000, label:'₹18,000 – ₹45,000' },
+      { id:'b9', cat:'band', name:'फुल वेडिंग ब्रास बैंड (11–15 + लाइट)', desc:'जनरेटर ट्रॉली सहित', base:20000, label:'₹20,000 – ₹40,000' },
+      { id:'b10', cat:'band', name:'मोबाइल DJ रथ / बारात साउंड वैन', desc:'ऑनबोर्ड DG सहित', base:25000, label:'₹25,000 – ₹55,000' },
+      { id:'b11', cat:'band', name:'रॉयल बैंड + विंटेज कार व कोल्ड आतिशबाजी', desc:'21-पीस शाही बैंड', base:45000, label:'₹45,000 – ₹1,20,000' },
+      { id:'b12', cat:'band', name:'लाइव ऑर्केस्ट्रा / सूफी म्यूजिकल बैंड', desc:'स्टेज कॉन्सर्ट शो', base:50000, label:'₹50,000 – ₹1,80,000+' },
+      // Hotels & Marriage Gardens (all 10 types, low to high)
+      { id:'v1', cat:'venue', name:'कम्युनिटी हॉल / धर्मशाला', desc:'100–300 मेहमान', base:8000, label:'₹8,000 – ₹20,000' },
+      { id:'v2', cat:'venue', name:'छोटा पार्टी हॉल / बैंक्वेट लाउंज', desc:'80–200 मेहमान', base:15000, label:'₹15,000 – ₹35,000' },
+      { id:'v3', cat:'venue', name:'मैरिज लॉन / वाटिका', desc:'300–800 मेहमान', base:30000, label:'₹30,000 – ₹75,000' },
+      { id:'v4', cat:'venue', name:'AC बैंक्वेट हॉल', desc:'250–700 मेहमान', base:45000, label:'₹45,000 – ₹1,20,000' },
+      { id:'v5', cat:'venue', name:'बजट वेडिंग होटल (कमरे + लॉन)', desc:'10–15 कमरे शामिल', base:60000, label:'₹60,000 – ₹1,50,000' },
+      { id:'v6', cat:'venue', name:'प्राइवेट फार्महाउस / पूलसाइड', desc:'हल्दी / कॉकटेल', base:75000, label:'₹75,000 – ₹2,00,000' },
+      { id:'v7', cat:'venue', name:'ग्रैंड मैरिज गार्डन व रिसॉर्ट', desc:'20+ कमरे + लॉन', base:120000, label:'₹1,20,000 – ₹3,50,000' },
+      { id:'v8', cat:'venue', name:'3–4 स्टार होटल व बैंक्वेट', desc:'25–40 कमरे + बॉलरूम', base:180000, label:'₹1,80,000 – ₹4,50,000' },
+      { id:'v9', cat:'venue', name:'हेरिटेज हवेली / शाही पैलेस', desc:'रॉयल डेस्टिनेशन शादी', base:300000, label:'₹3,00,000 – ₹9,00,000' },
+      { id:'v10', cat:'venue', name:'5-स्टार लग्जरी डेस्टिनेशन रिसॉर्ट', desc:'50+ सुइट्स + फुल buyout', base:500000, label:'₹5,00,000 – ₹25,00,000+' }
+    ];
+
+    const GOVT_RULES = {
+      rajasthan: { region:'Rajasthan', cutoff:'10:00 PM', day:55, night:45, permit:'SDM/Police loudspeaker permission & municipal marriage garden registration' },
+      delhi: { region:'Delhi NCR', cutoff:'10:00 PM', day:55, night:45, permit:'Delhi Police NOC, DPCC sound limit compliance & fire safety exit' },
+      maharashtra: { region:'Maharashtra', cutoff:'10:00 PM', day:55, night:45, permit:'Local police station permit; extended nights only on notified festival days' },
+      gujarat: { region:'Gujarat', cutoff:'10:00 PM', day:55, night:45, permit:'Police loudspeaker NOC & traffic clearance for baraat' },
+      uttar: { region:'Uttar Pradesh', cutoff:'10:00 PM', day:55, night:45, permit:'District Magistrate/Police permission; restricted DJ volumes near hospitals/schools' },
+      default: { region:'India (CPCB Central Rules)', cutoff:'10:00 PM', day:55, night:45, permit:'Local police loudspeaker NOC, fire safety extinguishers & 112 emergency access' }
+    };
+
+    function detectRules(loc) {
+      const l = (loc || '').toLowerCase();
+      if (/bikaner|jaipur|jodhpur|udaipur|sikar|rajasthan|ajmer|kota/.test(l)) return GOVT_RULES.rajasthan;
+      if (/delhi|noida|gurgaon|gurugram|ncr/.test(l)) return GOVT_RULES.delhi;
+      if (/mumbai|pune|nagpur|nashik|maharashtra/.test(l)) return GOVT_RULES.maharashtra;
+      if (/ahmedabad|surat|vadodara|rajkot|gujarat/.test(l)) return GOVT_RULES.gujarat;
+      if (/lucknow|kanpur|varanasi|agra|up\b|uttar/.test(l)) return GOVT_RULES.uttar;
+      return GOVT_RULES.default;
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+    function inr(n) { return '₹ ' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+    function waUrl(text) {
+      const digits = String(state.settings.wa || '').replace(/\D/g, '');
+      if (digits.length < 10) return null;
+      const full = digits.length === 10 ? '91' + digits : digits;
+      return 'https://wa.me/' + full + '?text=' + encodeURIComponent(text);
+    }
+
+    let state = loadState();
+    let currentCat = 'tent';
+    let payingBookingId = null;
+    let selectedStar = 5;
+    let adminUnlocked = false;
+    let prevView = 'login';
+
+    function defaultState() {
+      return {
+        user: null, role: 'take', lang: 'hi', theme: 'dark',
+        wallet: 0, location: 'Bikaner', distKm: 6.5, eta: '~23 mins',
+        settings: { bizName: 'SK Events Pariwar', wa: '', upi: '', upiName: 'SK Events Pariwar', email: 'skeventspariwar@gmail.com' },
+        adminHash: '', adminSalt: '', adminFails: 0, adminLockUntil: 0,
+        customPackages: [], bookings: [], tracking: [], reviews: [], complaints: []
+      };
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        return { ...defaultState(), ...p, settings: { ...defaultState().settings, ...(p.settings || {}) } };
+      } catch { return defaultState(); }
+    }
+    function save() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { toast('Storage full — remove large photos.'); }
+    }
+
+    async function sha256(str) {
+      const buf = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function readFilesCompressed(inputEl, maxCount = 3) {
+      const files = Array.from(inputEl.files || []).slice(0, maxCount);
+      return Promise.all(files.map(file => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+            c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.65));
+          };
+          img.onerror = () => resolve('');
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      }))).then(arr => arr.filter(Boolean));
+    }
+
+    function openView(name) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + name).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (name === 'dashboard') renderDashboard();
+      if (name === 'bookings') renderBookings();
+      if (name === 'tracking') renderTracking();
+      if (name === 'reviews') renderReviewsAndComplaints();
+      if (name === 'calc') runCalc();
+      if (name === 'admin') renderAdminGate();
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang; document.documentElement.lang = lang; save();
+      const dict = I18N[lang] || I18N.hi;
+      document.querySelectorAll('[data-t]').forEach(el => {
+        const k = el.getAttribute('data-t');
+        if (dict[k]) el.textContent = dict[k];
+      });
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(); save();
+    }
+    function applyTheme() {
+      document.body.classList.toggle('light-theme', state.theme === 'light');
+      document.getElementById('themeBtn').textContent = state.theme === 'light' ? 'Dark' : 'Light';
+    }
+
+    function openShare() {
+      const url = location.href.split('#')[0];
+      const text = state.settings.bizName + ' — Tent, DJ, Band Baja, Hotels & Marriage Gardens: ' + url;
+      if (navigator.share) {
+        navigator.share({ title: state.settings.bizName, text, url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => toast('App link copied!')).catch(() => toast(url));
+      } else {
+        toast(url);
+      }
+    }
+
+    function continueLogin() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const name = document.getElementById('loginName').value.trim() || email.split('@')[0];
+      const phone = document.getElementById('loginPhone').value.replace(/\D/g, '').slice(0, 10);
+      if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(email)) { toast('कृपया मान्य @gmail.com आईडी दर्ज करें।'); return; }
+      state.user = { name, email, phone }; save();
+      openView('role');
+    }
+    function selectRole(role) {
+      state.role = role; save();
+      openView('dashboard');
+    }
+    function logout() {
+      state.user = null; adminUnlocked = false; save();
+      openView('login');
+    }
+
+    function updateEtaFor(label, coords) {
+      state.location = label || 'Bikaner';
+      let dist = 6.5;
+      if (coords) dist = Math.max(1.8, Number((Math.abs(coords.lat % 1) * 14 + 2).toFixed(1)));
+      else {
+        let h = 0; for (let i = 0; i < state.location.length; i++) h = (h * 31 + state.location.charCodeAt(i)) % 28;
+        dist = Number((2.5 + h * 0.85).toFixed(1));
+      }
+      const mins = Math.max(8, Math.round((dist / 25) * 60 + 8));
+      state.distKm = dist;
+      state.eta = mins >= 60 ? '~' + Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : '~' + mins + ' mins';
+      save(); renderDashboard();
+    }
+    function setManualCity() {
+      const v = document.getElementById('locInput').value.trim();
+      if (!v) return;
+      document.getElementById('locBadge').textContent = 'Set';
+      updateEtaFor(v, null);
+      toast('लोकेशन अपडेट हुई: ' + v);
+    }
+    function fetchGps() {
+      if (!navigator.geolocation) { toast('GPS उपलब्ध नहीं है।'); return; }
+      document.getElementById('locBadge').textContent = 'Fetching...';
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('locBadge').textContent = 'GPS Active';
+        updateEtaFor(document.getElementById('locInput').value.trim() || 'Live GPS', { lat: pos.coords.latitude, lng: pos.coords.longitude });
+        toast('लाइव GPS अपडेट हो गया।');
+      }, () => {
+        document.getElementById('locBadge').textContent = 'GPS Off';
+        toast('GPS अनुमति नहीं मिली। शहर का नाम लिखकर सेट करें।');
+      }, { timeout: 8000 });
+    }
+
+    function renderRulesHtml(loc) {
+      const r = detectRules(loc);
+      return '<strong class="gold-bright">' + esc(r.region) + ' सरकारी नियम:</strong> ' +
+        'DJ/बैंड कटऑफ: <b>' + esc(r.cutoff) + '</b> · साउंड सीमा: <b>' + r.day + '/' + r.night + ' dB</b> · ' +
+        esc(r.permit) + ' · आपातकाल: <b>112</b> (पुलिस 100 / फायर 101 / एम्बुलेंस 108)';
+    }
+
+    function renderDashboard() {
+      document.getElementById('topBrand').textContent = state.settings.bizName || 'SK Events Pariwar';
+      document.getElementById('roleBadge').textContent = state.role === 'give' ? 'Partner Mode' : 'Customer Mode';
+      document.getElementById('walletDisplay').textContent = inr(state.wallet);
+      document.getElementById('userDisplay').textContent = state.user ? (state.user.name + ' · ' + state.user.email) : '';
+      document.getElementById('statBookings').textContent = state.bookings.length;
+      document.getElementById('statTracking').textContent = state.tracking.length;
+      document.getElementById('statReviews').textContent = state.reviews.length;
+      document.getElementById('locInput').value = state.location;
+      document.getElementById('etaDist').textContent = '~' + state.distKm + ' km';
+      document.getElementById('etaTime').textContent = state.eta;
+      document.getElementById('dashGovtRules').innerHTML = renderRulesHtml(state.location);
+      const wa = waUrl('Namaste ' + state.settings.bizName + ', I need event assistance from ' + state.location);
+      const waEl = document.getElementById('dashWaLink');
+      if (wa) { waEl.href = wa; waEl.classList.remove('hidden'); } else waEl.classList.add('hidden');
+    }
+
+    function openCategory(cat) {
+      currentCat = cat;
+      const titles = { tent: 'टेंट हाउस व मंडप', dj: 'DJ व साउंड सिस्टम', band: 'बैंड बाजा व बारात (12 प्रकार)', venue: 'होटल व मैरिज गार्डन (10 प्रकार)' };
+      document.getElementById('catTitle').textContent = titles[cat];
+      document.getElementById('catGovtRules').innerHTML = renderRulesHtml(state.location);
+      document.getElementById('catSearch').value = '';
+      if (!document.getElementById('bkDate').value) {
+        const d = new Date(); d.setDate(d.getDate() + 3);
+        document.getElementById('bkDate').value = d.toISOString().split('T')[0];
+      }
+      renderPackages();
+      const first = getSortedCatPackages()[0];
+      if (first) selectPkg(first.id);
+      openView('category');
+    }
+    function getSortedCatPackages() {
+      const q = (document.getElementById('catSearch').value || '').trim().toLowerCase();
+      return [...state.customPackages, ...DEFAULT_PACKAGES]
+        .filter(p => p.cat === currentCat)
+        .filter(p => !q || (p.name + ' ' + p.desc).toLowerCase().includes(q))
+        .sort((a, b) => a.base - b.base);
+    }
+    function renderPackages() {
+      const list = getSortedCatPackages();
+      document.getElementById('pkgList').innerHTML = list.map(p => (
+        '<div class="pkg-item" onclick="selectPkg(\'' + esc(p.id) + '\')">' +
+        '<div class="row-between" style="flex-wrap:nowrap; align-items:flex-start;">' +
+        (p.photo ? '<img class="pkg-thumb" src="' + esc(p.photo) + '" alt="pkg" />' : '') +
+        '<div style="flex:1; min-width:0;"><div class="menu-title">' + esc(p.name) + '</div><div class="menu-sub">' + esc(p.desc) + '</div></div>' +
+        '<span class="price-tag">' + esc(p.label) + '</span></div></div>'
+      )).join('') || '<p class="muted" style="font-size:13px;">कोई परिणाम नहीं मिला।</p>';
+    }
+    function selectPkg(id) {
+      const p = [...state.customPackages, ...DEFAULT_PACKAGES].find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('bkPkgName').value = p.name;
+      document.getElementById('bkRate').value = p.base;
+      updateBookingTotals();
+      toast('चुना गया: ' + p.name);
+    }
+    function nudgeRate(delta) {
+      const el = document.getElementById('bkRate');
+      el.value = Math.max(500, (Number(el.value) || 0) + delta);
+      updateBookingTotals();
+    }
+    function updateBookingTotals() {
+      const rate = Math.max(500, Number(document.getElementById('bkRate').value) || 0);
+      const days = Math.max(1, Number(document.getElementById('bkDays').value) || 1);
+      const sp = Number(document.getElementById('bkSpaces').value) || 1;
+      const total = Math.round(rate * days * sp);
+      document.getElementById('bkTotalDisp').textContent = inr(total);
+      document.getElementById('bkAdvDisp').textContent = inr(Math.round(total * ADVANCE_RATE));
+    }
+    function toggleAddPkgForm() { document.getElementById('addPkgBox').classList.toggle('hidden'); }
+    async function addCustomPackage() {
+      const name = document.getElementById('newPkgName').value.trim();
+      const base = Math.max(500, Number(document.getElementById('newPkgPrice').value) || 0);
+      const desc = document.getElementById('newPkgCap').value.trim() || document.getElementById('newPkgDesc').value.trim() || 'कस्टम सेटअप';
+      if (!name) { toast('पैकेज का नाम लिखें।'); return; }
+      const photos = await readFilesCompressed(document.getElementById('newPkgPhoto'), 1);
+      state.customPackages.unshift({
+        id: 'c_' + Date.now(), cat: currentCat, name, desc, base,
+        label: inr(base) + ' – ' + inr(Math.round(base * 1.4)), photo: photos[0] || ''
+      });
+      save(); toggleAddPkgForm(); renderPackages(); toast('पैकेज जुड़ गया!');
+      document.getElementById('newPkgName').value = ''; document.getElementById('newPkgDesc').value = '';
+    }
+
+    async function submitBooking() {
+      const pkg = document.getElementById('bkPkgName').value.trim();
+      const date = document.getElementById('bkDate').value;
+      if (!pkg || !date) { toast('पैकेज नाम और तारीख भरें।'); return; }
+      const rate = Math.max(500, Number(document.getElementById('bkRate').value) || 0);
+      const days = Math.max(1, Number(document.getElementById('bkDays').value) || 1);
+      const sp = Number(document.getElementById('bkSpaces').value) || 1;
+      const total = Math.round(rate * days * sp);
+      const advReq = Math.round(total * ADVANCE_RATE);
+      const photos = await readFilesCompressed(document.getElementById('bkPhotos'), 3);
+      const rec = {
+        id: 'bk_' + Date.now(),
+        invoice: 'SKE-' + String(Date.now()).slice(-6),
+        cat: currentCat, pkg, date, days,
+        guests: Number(document.getElementById('bkGuests').value) || 100,
+        rateNote: document.getElementById('bkRateNote').value.trim(),
+        notes: document.getElementById('bkNotes').value.trim(),
+        location: state.location, total, advReq, advPaid: 0,
+        utr: '', payStatus: 'unpaid', status: 'pending', photos
+      };
+      state.bookings.unshift(rec); save();
+      document.getElementById('bkPhotos').value = '';
+      openView('bookings');
+      toast('बुकिंग ' + rec.invoice + ' सेव हुई! अब UPI से 70% एडवांस भेजें।');
+    }
+
+    function renderBookings() {
+      const el = document.getElementById('bookingsList');
+      if (!state.bookings.length) { el.innerHTML = '<p class="muted" style="font-size:13px;">अभी कोई बुकिंग नहीं है।</p>'; return; }
+      el.innerHTML = state.bookings.map(b => {
+        const wa = waUrl(state.settings.bizName + ' Booking ' + b.invoice + '\n' + b.pkg + '\nTotal: ' + inr(b.total) + ' | 70% Adv: ' + inr(b.advReq) + ' | UTR: ' + (b.utr || 'Pending'));
+        return '<div class="list-item">' +
+          '<div class="row-between"><strong class="mono">' + esc(b.invoice) + '</strong><span class="badge ' + (b.payStatus === 'verified' ? 'b-ok' : b.payStatus === 'rejected' ? 'b-bad' : 'b-warn') + '">' + esc(b.status) + ' · ' + esc(b.payStatus) + '</span></div>' +
+          '<div style="font-weight:700; margin-top:4px;">' + esc(b.pkg) + '</div>' +
+          '<div class="muted" style="font-size:12px;">' + esc(b.date) + ' (' + b.days + 'd) · ' + esc(b.location) + ' · ' + b.guests + ' मेहमान</div>' +
+          (b.rateNote ? '<div class="gold" style="font-size:12px;">Rate note: ' + esc(b.rateNote) + '</div>' : '') +
+          (b.utr ? '<div class="mono muted" style="font-size:12px;">UTR: ' + esc(b.utr) + '</div>' : '') +
+          '<div style="margin-top:4px; font-weight:700;" class="mono">' + inr(b.total) + ' <span class="muted" style="font-weight:400; font-size:12px;">(70% Adv: ' + inr(b.advReq) + ', Paid: ' + inr(b.advPaid) + ')</span></div>' +
+          (b.photos && b.photos.length ? '<div class="photos-row">' + b.photos.map(src => '<img src="' + esc(src) + '" alt="venue" />').join('') + '</div>' : '') +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">' +
+          (b.payStatus !== 'verified' && b.status !== 'cancelled' ? '<button type="button" class="btn btn-sm" onclick="openUpiModal(\'' + esc(b.id) + '\')">UPI 70% पेमेंट / UTR</button>' : '') +
+          (wa ? '<a class="btn btn-green btn-sm" target="_blank" rel="noreferrer" href="' + wa + '">WhatsApp</a>' : '') +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="window.print()">रसीद प्रिंट</button>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function openUpiModal(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      payingBookingId = id;
+      document.getElementById('upiModalInfo').innerHTML = '<b>' + esc(b.invoice) + '</b> · ' + esc(b.pkg) + '<br>70% एडवांस देय: <strong class="gold-bright mono">' + inr(b.advReq) + '</strong>';
+      document.getElementById('upiUtrInput').value = b.utr || '';
+      const upiId = (state.settings.upi || '').trim();
+      if (upiId && upiId.includes('@')) {
+        const params = new URLSearchParams({ pa: upiId, pn: state.settings.upiName || state.settings.bizName, am: String(b.advReq), cu: 'INR', tn: '70% Adv ' + b.invoice });
+        document.getElementById('upiPayBlock').innerHTML = '<div class="rule-box">UPI ID: <strong class="mono">' + esc(upiId) + '</strong> (' + esc(state.settings.upiName) + ')</div><a class="btn btn-green" href="upi://pay?' + params.toString() + '">UPI ऐप खोलें (PhonePe / GPay / Paytm)</a>';
+      } else {
+        document.getElementById('upiPayBlock').innerHTML = '<div class="rule-box">अभी UPI ID सेट नहीं है। कृपया <b>Admin → व्यापार व UPI सेटिंग्स</b> में अपनी UPI ID सेव करें।</div>';
+      }
+      document.getElementById('upiModal').classList.remove('hidden');
+    }
+    function closeUpiModal() { document.getElementById('upiModal').classList.add('hidden'); payingBookingId = null; }
+    function submitUtr() {
+      const b = state.bookings.find(x => x.id === payingBookingId);
+      const utr = document.getElementById('upiUtrInput').value.trim().replace(/[^a-zA-Z0-9-]/g, '');
+      if (!b || utr.length < 6) { toast('कृपया सही UTR नंबर (कम से कम 6 अक्षर) दर्ज करें।'); return; }
+      b.utr = utr; b.payStatus = 'submitted'; save(); closeUpiModal(); renderBookings();
+      toast('UTR सबमिट हो गया! Admin सत्यापन के बाद बुकिंग Confirm होगी।');
+    }
+
+    function runCalc() {
+      const tier = Number(document.getElementById('calcTier').value) || 1;
+      const space = Number(document.getElementById('calcSpace').value) || 1;
+      const sum = (Number(document.getElementById('calcTent').value) || 0) + (Number(document.getElementById('calcDj').value) || 0) + (Number(document.getElementById('calcBand').value) || 0) + (Number(document.getElementById('calcVenue').value) || 0);
+      const days = Math.max(1, Number(document.getElementById('calcDays').value) || 1);
+      const total = Math.round(sum * tier * space * days);
+      document.getElementById('calcTotal').textContent = inr(total);
+      document.getElementById('calcAdv').textContent = '70% एडवांस: ' + inr(Math.round(total * ADVANCE_RATE));
+    }
+
+    function addTracking() {
+      const unit = document.getElementById('trUnit').value.trim();
+      const vehicle = document.getElementById('trVehicle').value.trim() || 'RJ-07-XX-0000';
+      const stage = document.getElementById('trStage').value;
+      if (!unit) { toast('यूनिट का नाम लिखें।'); return; }
+      state.tracking.unshift({ id: 'tr_' + Date.now(), unit, vehicle, stage, location: state.location, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      save(); renderTracking(); document.getElementById('trUnit').value = ''; toast('ट्रैकिंग अपडेट हुई।');
+    }
+    function renderTracking() {
+      const el = document.getElementById('trackingList');
+      el.innerHTML = state.tracking.map(t => '<div class="list-item"><div class="row-between"><strong>' + esc(t.unit) + '</strong><span class="badge gold">' + esc(t.stage) + '</span></div><div class="muted" style="font-size:12px;">' + esc(t.vehicle) + ' · ' + esc(t.location) + ' · ' + esc(t.time) + '</div></div>').join('') || '<p class="muted" style="font-size:13px;">कोई लाइव वाहन नहीं।</p>';
+    }
+
+    function setStar(n) {
+      selectedStar = n;
+      Array.from(document.getElementById('starPicker').children).forEach((s, i) => { s.style.color = i < n ? 'var(--gold)' : 'var(--muted)'; });
+    }
+    function addReview() {
+      const target = document.getElementById('revTarget').value.trim() || 'SK Events Pariwar';
+      const text = document.getElementById('revText').value.trim();
+      if (!text) { toast('अपनी समीक्षा लिखें।'); return; }
+      state.reviews.unshift({ id: 'rv_' + Date.now(), author: state.user ? state.user.name : 'Customer', target, rating: selectedStar, text });
+      save(); document.getElementById('revText').value = ''; renderReviewsAndComplaints(); toast('धन्यवाद! आपकी रेटिंग दर्ज हुई।');
+    }
+    function addComplaint() {
+      const cat = document.getElementById('cmpCat').value;
+      const ref = document.getElementById('cmpRef').value.trim() || 'GENERAL';
+      const text = document.getElementById('cmpText').value.trim();
+      if (!text) { toast('शिकायत का विवरण लिखें।'); return; }
+      state.complaints.unshift({ id: 'cp_' + Date.now(), ticket: 'CMP-' + String(Date.now()).slice(-5), cat, ref, text, status: 'open', reply: '' });
+      save(); document.getElementById('cmpText').value = ''; renderReviewsAndComplaints(); toast('शिकायत दर्ज हुई। Admin जल्द जवाब देंगे।');
+    }
+    function renderReviewsAndComplaints() {
+      document.getElementById('reviewsList').innerHTML = state.reviews.map(r => '<div class="list-item"><div class="row-between"><strong>' + esc(r.target) + '</strong><span class="gold">' + '★'.repeat(r.rating) + '</span></div><div>' + esc(r.text) + '</div><div class="muted" style="font-size:11px;">— ' + esc(r.author) + '</div></div>').join('') || '<p class="muted" style="font-size:12px;">अभी कोई रेटिंग नहीं।</p>';
+      document.getElementById('complaintsList').innerHTML = state.complaints.map(c => '<div class="list-item"><div class="row-between"><strong class="mono">' + esc(c.ticket) + ' · ' + esc(c.cat) + '</strong><span class="badge ' + (c.status === 'resolved' ? 'b-ok' : 'b-warn') + '">' + esc(c.status) + '</span></div><div>' + esc(c.text) + '</div>' + (c.reply ? '<div class="gold" style="font-size:12px; margin-top:4px;">Admin: ' + esc(c.reply) + '</div>' : '') + '</div>').join('') || '<p class="muted" style="font-size:12px;">कोई शिकायत नहीं।</p>';
+    }
+
+    function presetPlan(txt) { document.getElementById('planInput').value = txt; runPlanner(); }
+    function runPlanner() {
+      const q = (document.getElementById('planInput').value || '').toLowerCase();
+      const sp = /2|दो/.test(q) ? 1.25 : (/3|तीन/.test(q) ? 1.5 : 1);
+      const tent = /जर्मन|हैं|hangar/.test(q) ? 120000 : (/शादी|मंडप|wedding/.test(q) ? 40000 : 12000);
+      const dj = /मेगा|mega/.test(q) ? 45000 : 18000;
+      const band = /रॉयल|royal/.test(q) ? 45000 : (/बैंड|ढोल|band|dhol/.test(q) ? 7000 : 0);
+      const venue = /गार्डन|garden|रिसॉर्ट/.test(q) ? 120000 : 0;
+      const total = Math.round((tent + dj + band + venue) * sp);
+      const r = detectRules(state.location);
+      const box = document.getElementById('planOutput');
+      box.classList.remove('hidden');
+      box.textContent = 'अनुमानित बजट (' + state.location + '):\n• टेंट: ' + inr(tent) + '\n• DJ/साउंड: ' + inr(dj) + (band ? '\n• बैंड बाजा: ' + inr(band) : '') + (venue ? '\n• मैरिज गार्डन: ' + inr(venue) : '') + '\n• कुल अनुमानित: ' + inr(total) + '\n• 70% एडवांस: ' + inr(Math.round(total * ADVANCE_RATE)) + '\n• नियम (' + r.region + '): DJ कटऑफ ' + r.cutoff + ', ' + r.permit;
+    }
+
+    // Admin auth (SHA-256 salted hash, 5-try 15-min lockout)
+    function renderAdminGate() {
+      if (adminUnlocked) {
+        document.getElementById('adminLockBox').classList.add('hidden');
+        document.getElementById('adminBody').classList.remove('hidden');
+        renderAdminBody();
+        return;
+      }
+      document.getElementById('adminLockBox').classList.remove('hidden');
+      document.getElementById('adminBody').classList.add('hidden');
+      const isFirst = !state.adminHash;
+      document.getElementById('adminAuthTitle').textContent = isFirst ? 'पहली बार एडमिन पासकोड सेट करें' : 'एडमिन लॉक अनलॉक करें';
+      document.getElementById('adminPassConfirm').classList.toggle('hidden', !isFirst);
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('adminPassConfirm').value = '';
+    }
+    async function submitAdminAuth() {
+      if (state.adminLockUntil && Date.now() < state.adminLockUntil) {
+        toast('बहुत बार गलत पासकोड — कृपया बाद में प्रयास करें।'); return;
+      }
+      const p1 = document.getElementById('adminPassInput').value.trim();
+      if (!state.adminHash) {
+        const p2 = document.getElementById('adminPassConfirm').value.trim();
+        if (p1.length < 6) { toast('कम से कम 6 अक्षर का पासकोड रखें।'); return; }
+        if (p1 !== p2) { toast('दोनों पासकोड एक जैसे होने चाहिए।'); return; }
+        state.adminSalt = String(Math.random()).slice(2);
+        state.adminHash = await sha256(state.adminSalt + ':' + p1);
+        state.adminFails = 0; save(); adminUnlocked = true; renderAdminGate();
+        toast('एडमिन पासकोड सेव और पैनल अनलॉक हो गया!');
+        return;
+      }
+      const check = await sha256(state.adminSalt + ':' + p1);
+      if (check === state.adminHash) {
+        state.adminFails = 0; state.adminLockUntil = 0; save(); adminUnlocked = true; renderAdminGate();
+        toast('एडमिन पैनल अनलॉक हुआ।');
+      } else {
+        state.adminFails = (state.adminFails || 0) + 1;
+        if (state.adminFails >= 5) { state.adminLockUntil = Date.now() + 15 * 60 * 1000; state.adminFails = 0; }
+        save(); toast('गलत पासकोड!');
+      }
+    }
+    function lockAdmin() { adminUnlocked = false; renderAdminGate(); }
+
+    function renderAdminBody() {
+      document.getElementById('setBizName').value = state.settings.bizName || '';
+      document.getElementById('setWa').value = state.settings.wa || '';
+      document.getElementById('setUpi').value = state.settings.upi || '';
+      document.getElementById('setUpiName').value = state.settings.upiName || '';
+      document.getElementById('setEmail').value = state.settings.email || '';
+      document.getElementById('adminWalletVal').value = state.wallet;
+
+      document.getElementById('adminBookingsList').innerHTML = state.bookings.map(b => (
+        '<div class="list-item"><div class="row-between"><strong class="mono">' + esc(b.invoice) + '</strong><span class="badge">' + esc(b.payStatus) + ' · ' + esc(b.status) + '</span></div>' +
+        '<div>' + esc(b.pkg) + ' — <span class="mono">' + inr(b.total) + '</span> (70% Adv: ' + inr(b.advReq) + ')</div>' +
+        (b.utr ? '<div class="mono gold" style="font-size:12px;">UTR: ' + esc(b.utr) + '</div>' : '') +
+        '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">' +
+        '<button type="button" class="btn btn-green btn-sm" onclick="verifyPay(\'' + esc(b.id) + '\', true)">70% Adv Verify &amp; Confirm</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="verifyPay(\'' + esc(b.id) + '\', false)">Reject UTR</button>' +
+        '</div></div>'
+      )).join('') || '<p class="muted" style="font-size:12px;">कोई बुकिंग नहीं।</p>';
+
+      document.getElementById('adminComplaintsList').innerHTML = state.complaints.map(c => (
+        '<div class="list-item"><div class="row-between"><strong class="mono">' + esc(c.ticket) + '</strong><span class="badge">' + esc(c.status) + '</span></div>' +
+        '<div>' + esc(c.text) + '</div>' +
+        '<div style="display:flex; gap:6px; margin-top:6px;">' +
+        '<input type="text" id="r_' + esc(c.id) + '" value="' + esc(c.reply) + '" placeholder="Admin जवाब..." style="margin:0;" />' +
+        '<button type="button" class="btn btn-sm" onclick="resolveCmp(\'' + esc(c.id) + '\')">हल करें</button>' +
+        '</div></div>'
+      )).join('') || '<p class="muted" style="font-size:12px;">कोई शिकायत नहीं।</p>';
+    }
+    function saveSettings() {
+      state.settings.bizName = document.getElementById('setBizName').value.trim() || 'SK Events Pariwar';
+      state.settings.wa = document.getElementById('setWa').value.replace(/\D/g, '');
+      state.settings.upi = document.getElementById('setUpi').value.trim();
+      state.settings.upiName = document.getElementById('setUpiName').value.trim() || state.settings.bizName;
+      state.settings.email = document.getElementById('setEmail').value.trim() || 'skeventspariwar@gmail.com';
+      save(); renderDashboard(); toast('बिजनेस व UPI सेटिंग्स सेव हो गईं!');
+    }
+    function adminSetWallet() {
+      const v = Number(document.getElementById('adminWalletVal').value);
+      if (!Number.isFinite(v) || v < 0) return;
+      state.wallet = v; save(); toast('वॉलेट अपडेट: ' + inr(v));
+    }
+    function verifyPay(id, ok) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.payStatus = ok ? 'verified' : 'rejected';
+      b.advPaid = ok ? b.advReq : 0;
+      b.status = ok ? 'confirmed' : 'pending';
+      save(); renderAdminBody(); toast(ok ? '70% एडवांस Verified!' : 'UTR Rejected.');
+    }
+    function resolveCmp(id) {
+      const c = state.complaints.find(x => x.id === id);
+      if (!c) return;
+      c.reply = document.getElementById('r_' + id).value.trim();
+      c.status = 'resolved'; save(); renderAdminBody(); toast('शिकायत हल हो गई।');
+    }
+    function exportCsv() {
+      const rows = [['Invoice','Package','Date','Location','Total','AdvReq','AdvPaid','PayStatus','UTR','Status']];
+      state.bookings.forEach(b => rows.push([b.invoice, '"' + b.pkg.replace(/"/g,'""') + '"', b.date, '"' + b.location.replace(/"/g,'""') + '"', b.total, b.advReq, b.advPaid, b.payStatus, b.utr, b.status]));
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sk-events-bookings.csv'; a.click();
+    }
+
+    function openLegal(tab) {
+      if (!document.getElementById('view-legal').classList.contains('hidden')) {
+        // already open
+      } else {
+        prevView = state.user ? 'dashboard' : 'login';
+      }
+      openView('legal');
+      ['privacy','terms','refund'].forEach(k => document.getElementById('leg-' + k).classList.toggle('active', k === tab));
+      const box = document.getElementById('legalContent');
+      const name = esc(state.settings.bizName);
+      if (tab === 'privacy') {
+        box.innerHTML = '<h3>Privacy Policy — ' + name + '</h3><p>आपका नाम, ईमेल और बुकिंग जानकारी केवल सेवा प्रदान करने के लिए उपयोग होती है। इस ऑफ़लाइन संस्करण में डेटा केवल आपके ब्राउज़र में सुरक्षित रहता है। हम किसी भी बैंक पासवर्ड या UPI PIN को नहीं मांगते।</p><p>संपर्क: <b>' + esc(state.settings.email) + '</b></p>';
+      } else if (tab === 'terms') {
+        box.innerHTML = '<h3>Terms &amp; Conditions — ' + name + '</h3><p>सभी बुकिंग 70% सत्यापित एडवांस प्राप्त होने के बाद ही कन्फर्म मानी जाएंगी। DJ, बैंड बाजा और वेन्यू के लिए स्थानीय पुलिस/सरकारी समय-सीमा व साउंड नियम (10 PM कटऑफ / NOC) का पालन अनिवार्य है।</p>';
+      } else {
+        box.innerHTML = '<h3>70% Advance, Cancellation &amp; Refund Policy</h3><ul><li><b>बुकिंग नियम:</b> हर इवेंट पर 70% एडवांस UPI से देना आवश्यक है; बाकी 30% सेटअप के समय देय होगा।</li><li><b>15+ दिन पहले कैंसिल:</b> सत्यापित एडवांस रिफंड (वेन्यू होल्डिंग शुल्क घटाकर)।</li><li><b>7–14 दिन पहले:</b> 50% एडवांस रिफंड या 90 दिन के भीतर री-शेड्यूल।</li><li><b>7 दिन से कम:</b> क्रू/वाहन रिजर्व होने के कारण सामान्यतः नॉन-रिफंडेबल।</li></ul>';
+      }
+    }
+    function backFromLegal() { openView(prevView || (state.user ? 'dashboard' : 'login')); }
+
+    // Boot
+    applyTheme();
+    document.getElementById('langSelect').value = state.lang;
+    setLanguage(state.lang);
+    setStar(5);
+    if (state.user) openView('dashboard'); else openView('login');
+  </script>
+</body>
+</html>

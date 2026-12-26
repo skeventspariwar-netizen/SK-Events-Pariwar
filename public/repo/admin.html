@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Admin Panel — SK Events Pariwar</title>
+  <style>
+    :root { --bg:#0B0B0E; --grad:radial-gradient(circle at top,#241d0b 0%,#0B0B0E 62%); --card:#141318; --el:#1B1A20; --gold:#D5AA36; --gb:#F7EDCB; --bd:rgba(213,170,54,.35); --bds:rgba(255,255,255,.12); --txt:#F4F2EC; --mut:#A39E93; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; }
+    body.light-theme { --bg:#F8F6F1; --grad:radial-gradient(circle at top,#f4e7c1 0%,#F8F6F1 62%); --card:#fff; --el:#FAF8F4; --gold:#B88C1E; --gb:#725013; --bd:rgba(184,140,30,.38); --bds:#E5DEC9; --txt:#171614; --mut:#6E675C; --ok:#15803d; --warn:#b45309; --bad:#dc2626; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; min-height:100dvh; background:var(--grad); background-color:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:14px; line-height:1.45; overflow-x:hidden; }
+    .hidden { display:none !important; }
+    .topbar { position:sticky; top:0; z-index:99; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px; background:color-mix(in srgb,var(--bg) 92%,transparent); backdrop-filter:blur(12px); border-bottom:1px solid var(--bd); }
+    .brand { font-weight:800; color:var(--gb); text-decoration:none; font-size:15px; }
+    .ctl { background:var(--card); color:var(--txt); border:1px solid var(--bd); border-radius:9px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; min-height:34px; }
+    .wrap { max-width:920px; margin:0 auto; padding:12px 14px calc(40px + env(safe-area-inset-bottom,0px)); }
+    .card { background:var(--card); border:1px solid var(--bds); border-radius:14px; padding:15px; margin:11px 0; }
+    .gold-card { border-color:var(--bd); }
+    .gb { color:var(--gb); } .gold { color:var(--gold); } .mut { color:var(--mut); } .mono { font-family:ui-monospace,Menlo,monospace; }
+    .ok-t { color:var(--ok); } .warn-t { color:var(--warn); } .bad-t { color:var(--bad); }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .g2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:10px 0; }
+    @media (max-width:640px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } .g2 { grid-template-columns:1fr; } }
+    .kpi { background:var(--card); border:1px solid var(--bds); border-radius:12px; padding:11px 12px; }
+    .kpi-hot { border-color:var(--bd); background:color-mix(in srgb,var(--gold) 10%,var(--card)); }
+    .kpi-l { font-size:11px; color:var(--mut); font-weight:600; }
+    .kpi-v { font-size:19px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
+    .kpi-s { font-size:10px; color:var(--mut); margin-top:2px; }
+    .tabs { display:flex; gap:4px; overflow-x:auto; border-bottom:1px solid var(--bds); margin:12px 0; padding-bottom:0; -webkit-overflow-scrolling:touch; }
+    .tab { background:transparent; color:var(--mut); border:none; border-bottom:2px solid transparent; padding:10px 12px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; min-height:42px; }
+    .tab.active { color:var(--gb); border-bottom-color:var(--gold); }
+    .tab-cnt { display:inline-block; margin-left:4px; padding:1px 6px; border-radius:6px; font-size:10px; background:color-mix(in srgb,var(--gold) 22%,transparent); color:var(--gb); }
+    label { display:block; font-size:12px; font-weight:600; color:var(--mut); margin-top:8px; }
+    input, select, textarea { width:100%; padding:9px 11px; margin-top:4px; background:var(--el); color:var(--txt); border:1px solid var(--bds); border-radius:9px; font-size:13px; outline:none; font-family:inherit; }
+    input:focus, select:focus, textarea:focus { border-color:var(--gold); }
+    .filter-bar { display:grid; grid-template-columns:1fr 140px 140px; gap:8px; margin-bottom:10px; }
+    @media (max-width:600px) { .filter-bar { grid-template-columns:1fr 1fr; } .filter-bar input { grid-column:1 / -1; } }
+    .btn { width:100%; border:none; border-radius:10px; padding:10px 14px; margin-top:10px; background:var(--gold); color:#11100C; font-weight:700; font-size:13px; cursor:pointer; min-height:40px; }
+    .btn-g { background:#15803d; color:#fff; }
+    .btn-d { background:transparent; color:var(--bad); border:1px solid color-mix(in srgb,var(--bad) 45%,transparent); }
+    .btn-o { background:transparent; color:var(--gb); border:1px solid var(--bd); }
+    .btn-sm { width:auto; margin-top:0; padding:6px 10px; font-size:12px; min-height:34px; }
+    .item { background:var(--el); border:1px solid var(--bds); border-radius:11px; padding:12px; margin-top:9px; font-size:13px; }
+    .badge { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; }
+    .bar { height:10px; border-radius:99px; background:var(--el); overflow:hidden; display:flex; margin:8px 0 6px; border:1px solid var(--bds); }
+    .bar-adv { background:#16a34a; height:100%; }
+    .bar-bal { background:var(--gold); height:100%; }
+    .note-box { margin-top:6px; padding:7px 9px; border-radius:8px; background:var(--card); border:1px solid var(--bds); font-size:12px; white-space:pre-wrap; }
+    .warn-box { padding:9px 11px; border-radius:10px; border:1px solid color-mix(in srgb,var(--warn) 45%,transparent); background:color-mix(in srgb,var(--warn) 10%,transparent); color:var(--warn); font-size:12px; margin:8px 0; }
+    .link-btn { display:inline-flex; align-items:center; gap:4px; text-decoration:none; padding:5px 9px; border-radius:8px; font-size:11px; font-weight:700; border:1px solid color-mix(in srgb,var(--ok) 45%,transparent); color:var(--ok); }
+    .modal-bg { position:fixed; inset:0; z-index:900; background:rgba(0,0,0,.65); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .modal { width:100%; max-width:380px; background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:18px; }
+    .toast { position:fixed; bottom:calc(16px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); background:#171614; color:#F7EDCB; border:1px solid var(--gold); border-radius:10px; padding:10px 16px; font-size:13px; font-weight:600; z-index:999; max-width:92vw; text-align:center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">← होम · Admin Panel</a>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="ctl hidden" id="hdrCsvBtn" onclick="exportBookingsCsv()">CSV</button>
+      <button type="button" class="ctl hidden" id="hdrLockBtn" onclick="lock()">लॉक</button>
+      <button type="button" class="ctl" id="themeBtn" onclick="toggleTheme()">Light</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Passcode Gate -->
+    <section id="lockBox" class="card gold-card" style="max-width:440px; margin:28px auto;">
+      <h1 class="gb" style="margin:0 0 6px; font-size:19px;" id="authTitle">एडमिन सुरक्षा लॉक</h1>
+      <p class="mut" style="font-size:12px; margin:0 0 8px;">पहली बार अपना सुरक्षित पासकोड सेट करें (6+ अक्षर)। 5 गलत प्रयास पर 15 मिनट लॉक।</p>
+      <div id="cryptoWarn" class="warn-box hidden">ध्यान दें: यह ब्राउज़र/मोड (file://) सुरक्षित एन्क्रिप्शन सपोर्ट नहीं कर रहा — कृपया HTTPS/GitHub Pages पर खोलें।</div>
+      <input type="password" id="p1" placeholder="Admin पासकोड" maxlength="64" onkeydown="if(event.key==='Enter')unlock()" />
+      <input type="password" id="p2" class="hidden" placeholder="पासकोड दोबारा दर्ज करें" maxlength="64" onkeydown="if(event.key==='Enter')unlock()" />
+      <button type="button" class="btn" onclick="unlock()">अनलॉक करें</button>
+    </section>
+
+    <!-- Admin Workspace -->
+    <div id="adminBody" class="hidden">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <nav class="tabs" aria-label="Admin sections">
+        <button type="button" class="tab active" data-tab="overview" onclick="switchTab('overview')">सारांश व UTR <span class="tab-cnt hidden" id="cntUtr">0</span></button>
+        <button type="button" class="tab" data-tab="bookings" onclick="switchTab('bookings')">बुकिंग <span class="tab-cnt hidden" id="cntBk">0</span></button>
+        <button type="button" class="tab" data-tab="ops" onclick="switchTab('ops')">KYC, पैकेज व ट्रैकिंग</button>
+        <button type="button" class="tab" data-tab="complaints" onclick="switchTab('complaints')">शिकायतें <span class="tab-cnt hidden" id="cntCmp">0</span></button>
+        <button type="button" class="tab" data-tab="settings" onclick="switchTab('settings')">सेटिंग्स व सुरक्षा</button>
+      </nav>
+
+      <!-- Overview & UTR Tab -->
+      <div id="pane-overview">
+        <section class="card">
+          <div class="row">
+            <h2 class="gb" style="margin:0; font-size:15px;">राजस्व व 70% एडवांस स्थिति</h2>
+            <span class="mut mono" style="font-size:11px;" id="revPipeTxt"></span>
+          </div>
+          <div class="bar"><div class="bar-adv" id="barAdv" style="width:0%"></div><div class="bar-bal" id="barBal" style="width:0%"></div></div>
+          <div class="row mut" style="font-size:11px;">
+            <span id="revAdvTxt"></span>
+            <span id="revBalTxt"></span>
+          </div>
+        </section>
+
+        <section class="card gold-card">
+          <div class="row">
+            <h2 class="gb" style="margin:0; font-size:16px;">70% एडवांस UTR सत्यापन कतार</h2>
+            <button type="button" class="ctl" onclick="exportBookingsCsv()">CSV डाउनलोड</button>
+          </div>
+          <div id="utrQueue"></div>
+        </section>
+
+        <section class="card">
+          <div class="row">
+            <h3 class="gb" style="margin:0; font-size:15px;">वॉलेट बैलेंस (Admin Verified)</h3>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <input type="number" id="wVal" min="0" style="margin:0; flex:1; min-width:140px;" />
+            <button type="button" class="btn btn-sm" onclick="setWallet()">अपडेट</button>
+            <button type="button" class="btn btn-o btn-sm" onclick="addWallet(5000)">+₹5,000</button>
+            <button type="button" class="btn btn-o btn-sm" onclick="addWallet(10000)">+₹10,000</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bookings Tab -->
+      <div id="pane-bookings" class="hidden">
+        <section class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <h2 class="gb" style="margin:0; font-size:16px;">सभी बुकिंग प्रबंधन</h2>
+            <button type="button" class="ctl" onclick="exportBookingsCsv()">बुकिंग CSV</button>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="bkSearch" placeholder="इनवॉइस, नाम, फ़ोन, शहर या UTR खोजें..." oninput="renderBookings()" style="margin:0;" />
+            <select id="bkFilterStatus" onchange="renderBookings()" style="margin:0;">
+              <option value="all">सभी स्टेटस</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="dispatched">Dispatched</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <select id="bkFilterPay" onchange="renderBookings()" style="margin:0;">
+              <option value="all">सभी पेमेंट</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="submitted">UTR Submitted</option>
+              <option value="verified">Verified</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div id="bkList"></div>
+        </section>
+      </div>
+
+      <!-- KYC, Custom Packages & Tracking Tab -->
+      <div id="pane-ops" class="hidden">
+        <section class="card">
+          <h2 class="gb" style="margin:0 0 6px; font-size:16px;">पार्टनर KYC सत्यापन</h2>
+          <div id="kycList"></div>
+        </section>
+        <section class="card">
+          <h2 class="gb" style="margin:0 0 6px; font-size:16px;">कस्टम पैकेज</h2>
+          <div id="pkgList"></div>
+        </section>
+        <section class="card">
+          <h2 class="gb" style="margin:0 0 6px; font-size:16px;">डिस्पैच व ट्रैकिंग यूनिट</h2>
+          <div id="trkList"></div>
+        </section>
+      </div>
+
+      <!-- Complaints Tab -->
+      <div id="pane-complaints" class="hidden">
+        <section class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <h2 class="gb" style="margin:0; font-size:16px;">शिकायत समाधान कतार</h2>
+            <button type="button" class="ctl" onclick="exportComplaintsCsv()">शिकायत CSV</button>
+          </div>
+          <div class="g2" style="margin-bottom:8px;">
+            <input type="text" id="cmpSearch" placeholder="टिकट या शिकायत खोजें..." oninput="renderComplaints()" style="margin:0;" />
+            <select id="cmpFilter" onchange="renderComplaints()" style="margin:0;">
+              <option value="all">सभी स्टेटस</option>
+              <option value="open">Open</option>
+              <option value="in_review">In Review</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+          <div id="cmpList"></div>
+        </section>
+      </div>
+
+      <!-- Settings & Security Tab -->
+      <div id="pane-settings" class="hidden">
+        <section class="card gold-card">
+          <h2 class="gb" style="margin:0 0 4px; font-size:16px;">व्यापार, WhatsApp व UPI सेटिंग्स</h2>
+          <label>बिजनेस नाम</label><input type="text" id="sBiz" maxlength="80" />
+          <div class="g2">
+            <div><label>WhatsApp नंबर (91 सहित)</label><input type="tel" id="sWa" placeholder="9198XXXXXXXX" maxlength="15" /></div>
+            <div><label>सपोर्ट ईमेल</label><input type="email" id="sEmail" maxlength="120" /></div>
+          </div>
+          <div class="g2">
+            <div><label>आधिकारिक UPI ID</label><input type="text" id="sUpi" placeholder="name@okaxis" maxlength="80" /></div>
+            <div><label>UPI प्राप्तकर्ता नाम</label><input type="text" id="sUpiName" maxlength="80" /></div>
+          </div>
+          <div id="setErr" class="warn-box hidden"></div>
+          <div class="note-box" id="setPreview"></div>
+          <button type="button" class="btn" onclick="saveSet()">सेटिंग्स सेव करें</button>
+        </section>
+
+        <section class="card">
+          <h3 class="gb" style="margin:0 0 6px; font-size:15px;">Admin पासकोड बदलें</h3>
+          <div class="g2">
+            <div><label>वर्तमान पासकोड</label><input type="password" id="cpOld" maxlength="64" /></div>
+            <div><label>नया पासकोड (6+ अक्षर)</label><input type="password" id="cpNew" maxlength="64" /></div>
+          </div>
+          <label>नया पासकोड दोबारा लिखें</label><input type="password" id="cpConf" maxlength="64" />
+          <button type="button" class="btn btn-o" onclick="changePass()">पासकोड अपडेट करें</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Inline Confirm Modal (no window.confirm) -->
+  <div id="confirmModal" class="modal-bg hidden" onclick="closeConfirm()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 class="gb" id="cfTitle" style="margin:0 0 6px;"></h3>
+      <p class="mut" id="cfMsg" style="font-size:13px; margin:0 0 14px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-o btn-sm" onclick="closeConfirm()">रद्द करें</button>
+        <button type="button" class="btn btn-d btn-sm" id="cfOk" onclick="runConfirm()">हाँ, हटाएँ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const KEY = 'sk_events_pariwar_merged_v1';
+    function def() {
+      return {
+        theme: 'dark', wallet: 0,
+        settings: { bizName: 'SK Events Pariwar', wa: '', upi: '', upiName: 'SK Events Pariwar', email: 'skeventspariwar@gmail.com' },
+        adminHash: '', adminSalt: '', adminFails: 0, adminLockUntil: 0,
+        providers: [], bookings: [], complaints: [], packages: [], tracking: []
+      };
+    }
+    function load() {
+      try {
+        const p = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (!p) return def();
+        return { ...def(), ...p, settings: { ...def().settings, ...(p.settings || {}) } };
+      } catch { return def(); }
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function inr(n) { return '₹ ' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+    function digits(v) { return String(v || '').replace(/\D/g, '').slice(0, 15); }
+    function waUrl(num, msg) {
+      const d = digits(num);
+      if (d.length < 10) return '';
+      const full = d.length === 10 ? '91' + d : d;
+      return 'https://wa.me/' + full + '?text=' + encodeURIComponent(msg);
+    }
+    function csvCell(v) {
+      let s = String(v ?? '').replace(/\r?\n/g, ' ');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    function dlCsv(name, rows) {
+      const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = name;
+      a.click();
+    }
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m;
+      t.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+    async function sha256(str) {
+      if (!window.crypto || !crypto.subtle) {
+        throw new Error('NO_CRYPTO');
+      }
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function randHex(len) {
+      const a = new Uint8Array(len);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+      else for (let i = 0; i < len; i++) a[i] = Math.floor(Math.random() * 256);
+      return Array.from(a).map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+
+    let S = load(), isOpen = false, activeTab = 'overview', pendingFn = null;
+
+    function applyTheme() {
+      document.body.classList.toggle('light-theme', S.theme === 'light');
+      document.getElementById('themeBtn').textContent = S.theme === 'light' ? 'Dark' : 'Light';
+    }
+    function toggleTheme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); }
+
+    function askConfirm(title, msg, okLabel, fn) {
+      pendingFn = fn;
+      document.getElementById('cfTitle').textContent = title;
+      document.getElementById('cfMsg').textContent = msg;
+      document.getElementById('cfOk').textContent = okLabel || 'पुष्टि करें';
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    function closeConfirm() { pendingFn = null; document.getElementById('confirmModal').classList.add('hidden'); }
+    function runConfirm() { const fn = pendingFn; closeConfirm(); if (typeof fn === 'function') fn(); }
+
+    function renderGate() {
+      const hasCrypto = Boolean(window.crypto && crypto.subtle);
+      document.getElementById('cryptoWarn').classList.toggle('hidden', hasCrypto);
+      document.getElementById('lockBox').classList.toggle('hidden', isOpen);
+      document.getElementById('adminBody').classList.toggle('hidden', !isOpen);
+      document.getElementById('hdrLockBtn').classList.toggle('hidden', !isOpen);
+      document.getElementById('hdrCsvBtn').classList.toggle('hidden', !isOpen);
+      if (isOpen) { renderAll(); return; }
+      const first = !S.adminHash;
+      document.getElementById('authTitle').textContent = first ? 'पहली बार एडमिन पासकोड सेट करें' : 'एडमिन लॉक अनलॉक करें';
+      document.getElementById('p2').classList.toggle('hidden', !first);
+      document.getElementById('p1').value = '';
+      document.getElementById('p2').value = '';
+    }
+
+    async function unlock() {
+      if (S.adminLockUntil && Date.now() < S.adminLockUntil) {
+        const mins = Math.max(1, Math.ceil((S.adminLockUntil - Date.now()) / 60000));
+        toast('बहुत बार गलत पासकोड — ' + mins + ' मिनट बाद प्रयास करें।');
+        return;
+      }
+      const a = document.getElementById('p1').value.trim();
+      try {
+        if (!S.adminHash) {
+          const b = document.getElementById('p2').value.trim();
+          if (a.length < 6 || a !== b) { toast('कम से कम 6 अक्षर और दोनों पासकोड समान रखें।'); return; }
+          S.adminSalt = randHex(16);
+          S.adminHash = await sha256(S.adminSalt + ':' + a);
+          S.adminFails = 0; save(); isOpen = true; renderGate(); toast('पासकोड सेट हो गया!'); return;
+        }
+        if ((await sha256(S.adminSalt + ':' + a)) === S.adminHash) {
+          S.adminFails = 0; S.adminLockUntil = 0; save(); isOpen = true; renderGate(); toast('Admin पैनल अनलॉक!');
+        } else {
+          S.adminFails = (S.adminFails || 0) + 1;
+          if (S.adminFails >= 5) { S.adminLockUntil = Date.now() + 900000; S.adminFails = 0; }
+          save(); toast('गलत पासकोड!');
+        }
+      } catch {
+        toast('यह ब्राउज़र सुरक्षित लॉक सपोर्ट नहीं करता — HTTPS पर खोलें।');
+      }
+    }
+    function lock() { isOpen = false; renderGate(); }
+
+    function switchTab(name) {
+      activeTab = name;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      ['overview', 'bookings', 'ops', 'complaints', 'settings'].forEach(p => {
+        document.getElementById('pane-' + p).classList.toggle('hidden', p !== name);
+      });
+    }
+
+    function renderAll() {
+      const bks = S.bookings || [];
+      const cmps = S.complaints || [];
+      const provs = S.providers || [];
+      const pendUtr = bks.filter(b => b.payStatus === 'submitted');
+      const verified = bks.filter(b => b.payStatus === 'verified' && b.status !== 'cancelled');
+      const unpaid = bks.filter(b => (b.payStatus === 'unpaid' || b.payStatus === 'rejected') && b.status !== 'cancelled');
+      const advSum = verified.reduce((a, b) => a + (Number(b.advPaid) || 0), 0);
+      const balSum = verified.reduce((a, b) => a + Math.max(0, (Number(b.total) || 0) - (Number(b.advPaid) || 0)), 0);
+      const pipeSum = unpaid.reduce((a, b) => a + (Number(b.total) || 0), 0);
+      const openCmp = cmps.filter(c => c.status !== 'resolved');
+      const pendKyc = provs.filter(p => p.kycStatus !== 'verified' && p.kycStatus !== 'rejected');
+
+      document.getElementById('kpiGrid').innerHTML =
+        '<div class="kpi"><div class="kpi-l">कुल बुकिंग</div><div class="kpi-v">' + bks.length + '</div><div class="kpi-s">' + bks.filter(x => x.status === 'completed').length + ' पूर्ण</div></div>' +
+        '<div class="kpi ' + (pendUtr.length ? 'kpi-hot' : '') + '"><div class="kpi-l">लंबित UTR</div><div class="kpi-v gb">' + pendUtr.length + '</div><div class="kpi-s">सत्यापन बाकी</div></div>' +
+        '<div class="kpi"><div class="kpi-l">70% सत्यापित प्राप्त</div><div class="kpi-v ok-t mono" style="font-size:16px;">' + inr(advSum) + '</div><div class="kpi-s">जमा एडवांस</div></div>' +
+        '<div class="kpi"><div class="kpi-l">बाकी 30% बैलेंस</div><div class="kpi-v gold mono" style="font-size:16px;">' + inr(balSum) + '</div><div class="kpi-s">कन्फर्म बुकिंग</div></div>' +
+        '<div class="kpi"><div class="kpi-l">खुली शिकायतें</div><div class="kpi-v">' + openCmp.length + '</div><div class="kpi-s">कुल ' + cmps.length + '</div></div>' +
+        '<div class="kpi"><div class="kpi-l">लंबित KYC</div><div class="kpi-v">' + pendKyc.length + '</div><div class="kpi-s">पार्टनर ' + provs.length + '</div></div>';
+
+      const setCnt = (id, n) => { const el = document.getElementById(id); el.textContent = n; el.classList.toggle('hidden', n <= 0); };
+      setCnt('cntUtr', pendUtr.length);
+      setCnt('cntBk', bks.length);
+      setCnt('cntCmp', openCmp.length);
+
+      const denom = Math.max(1, advSum + balSum + pipeSum);
+      document.getElementById('barAdv').style.width = Math.round(advSum / denom * 100) + '%';
+      document.getElementById('barBal').style.width = Math.round(balSum / denom * 100) + '%';
+      document.getElementById('revAdvTxt').textContent = 'एडवांस जमा: ' + inr(advSum);
+      document.getElementById('revBalTxt').textContent = '30% बाकी: ' + inr(balSum);
+      document.getElementById('revPipeTxt').textContent = 'अनपेड: ' + inr(pipeSum);
+
+      document.getElementById('wVal').value = S.wallet || 0;
+      document.getElementById('sBiz').value = S.settings.bizName || '';
+      document.getElementById('sWa').value = S.settings.wa || '';
+      document.getElementById('sUpi').value = S.settings.upi || '';
+      document.getElementById('sUpiName').value = S.settings.upiName || '';
+      document.getElementById('sEmail').value = S.settings.email || '';
+      updateSettingsPreview();
+
+      document.getElementById('utrQueue').innerHTML = pendUtr.map(b => {
+        const w = waUrl(b.phone || '', 'Namaste, SK Events booking ' + (b.invoice || '') + ' (' + (b.pkg || '') + ') 70% advance.');
+        return '<div class="item"><div class="row"><strong class="mono gb">' + esc(b.invoice) + '</strong><span class="badge warn-t">UTR Submitted</span></div>' +
+          '<div>' + esc(b.pkg) + ' — ' + inr(b.total) + ' (70%: ' + inr(b.advReq) + ')</div>' +
+          '<div class="mut" style="font-size:12px;">' + esc(b.date || '') + ' · ' + esc(b.location || '') + '</div>' +
+          '<div class="mono gold" style="font-size:12px; margin-top:3px;">UTR: ' + esc(b.utr || '-') + '</div>' +
+          (b.notes ? '<div class="note-box">' + esc(b.notes) + '</div>' : '') +
+          '<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">' +
+          (w ? '<a class="link-btn" href="' + w + '" target="_blank" rel="noreferrer">WhatsApp</a>' : '') +
+          '<button type="button" class="btn btn-g btn-sm" onclick="vPay(\'' + esc(b.id) + '\',true)">Verify &amp; Confirm</button>' +
+          '<button type="button" class="btn btn-d btn-sm" onclick="askRejectPay(\'' + esc(b.id) + '\',\'' + esc(b.invoice) + '\')">Reject</button></div></div>';
+      }).join('') || '<p class="mut" style="font-size:12px; margin:8px 0 0;">अभी कोई लंबित UTR नहीं है।</p>';
+
+      renderBookings();
+      renderOps();
+      renderComplaints();
+    }
+
+    function renderBookings() {
+      const q = (document.getElementById('bkSearch').value || '').trim().toLowerCase();
+      const st = document.getElementById('bkFilterStatus').value;
+      const py = document.getElementById('bkFilterPay').value;
+      const rows = (S.bookings || []).filter(b => {
+        if (st !== 'all' && b.status !== st) return false;
+        if (py !== 'all' && (b.payStatus || 'unpaid') !== py) return false;
+        if (!q) return true;
+        return [b.invoice, b.pkg, b.location, b.utr, b.phone, b.customer, b.notes].join(' ').toLowerCase().includes(q);
+      });
+      document.getElementById('bkList').innerHTML = rows.map(b => {
+        const w = waUrl(b.phone || '', 'Namaste, SK Events booking ' + (b.invoice || '') + ' (' + (b.pkg || '') + ').');
+        return '<div class="item"><div class="row"><strong class="mono gb">' + esc(b.invoice) + '</strong>' +
+          '<span class="badge ' + (b.payStatus === 'verified' ? 'ok-t' : b.payStatus === 'rejected' ? 'bad-t' : 'warn-t') + '">' + esc(b.payStatus || 'unpaid') + '</span></div>' +
+          '<div style="font-weight:700; margin-top:2px;">' + esc(b.pkg) + '</div>' +
+          '<div class="mut" style="font-size:12px;">' + esc(b.date || '') + ' · ' + esc(b.location || '') + (b.customer ? ' · ' + esc(b.customer) : '') + '</div>' +
+          '<div class="mono" style="font-size:12px; margin-top:2px;">कुल: ' + inr(b.total) + ' | 70%: ' + inr(b.advReq) + ' | जमा: ' + inr(b.advPaid || 0) + (b.utr ? ' | UTR: ' + esc(b.utr) : '') + '</div>' +
+          (b.notes ? '<div class="note-box">' + esc(b.notes) + '</div>' : '') +
+          '<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; align-items:center;">' +
+          '<select style="width:auto; margin:0; padding:6px 8px; font-size:12px;" onchange="setBkStatus(\'' + esc(b.id) + '\',this.value)">' +
+          ['pending','confirmed','dispatched','completed','cancelled'].map(x => '<option value="' + x + '"' + (b.status === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+          (w ? '<a class="link-btn" href="' + w + '" target="_blank" rel="noreferrer">WhatsApp</a>' : '') +
+          (b.payStatus !== 'verified' ? '<button type="button" class="btn btn-g btn-sm" onclick="vPay(\'' + esc(b.id) + '\',true)">Verify 70%</button>' : '') +
+          '<button type="button" class="btn btn-d btn-sm" onclick="askDelBk(\'' + esc(b.id) + '\',\'' + esc(b.invoice) + '\')">हटाएँ</button></div></div>';
+      }).join('') || '<p class="mut" style="font-size:12px;">कोई मेल खाने वाली बुकिंग नहीं।</p>';
+    }
+
+    function renderOps() {
+      document.getElementById('kycList').innerHTML = (S.providers || []).map(p =>
+        '<div class="item"><div class="row"><strong>' + esc(p.firm) + '</strong><span class="badge">' + esc(p.kycStatus || 'pending') + '</span></div>' +
+        '<div class="mut" style="font-size:12px;">' + esc(p.city || '') + ' · ' + esc(p.docType || 'KYC') + ': ' + esc(p.docNo || '-') + '</div>' +
+        '<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">' +
+        '<button type="button" class="btn btn-g btn-sm" onclick="vKyc(\'' + esc(p.id) + '\',true)">Verify KYC</button>' +
+        '<button type="button" class="btn btn-d btn-sm" onclick="vKyc(\'' + esc(p.id) + '\',false)">Reject</button>' +
+        '<button type="button" class="btn btn-d btn-sm" onclick="askDelKyc(\'' + esc(p.id) + '\',\'' + esc(p.firm) + '\')">हटाएँ</button></div></div>'
+      ).join('') || '<p class="mut" style="font-size:12px;">कोई KYC अनुरोध नहीं।</p>';
+
+      document.getElementById('pkgList').innerHTML = (S.packages || []).map(pk =>
+        '<div class="item"><div class="row"><strong>' + esc(pk.name || pk.nameHi || pk.nameEn || 'Package') + '</strong>' +
+        '<button type="button" class="btn btn-d btn-sm" onclick="askDelPkg(\'' + esc(pk.id) + '\')">हटाएँ</button></div>' +
+        '<div class="mut" style="font-size:12px;">' + esc(pk.cat || pk.category || '') + ' · ' + inr(pk.price || pk.basePrice || 0) + '</div></div>'
+      ).join('') || '<p class="mut" style="font-size:12px;">कोई कस्टम पैकेज नहीं।</p>';
+
+      document.getElementById('trkList').innerHTML = (S.tracking || []).map(u =>
+        '<div class="item"><div class="row"><strong>' + esc(u.unitName || u.unit || 'Dispatch') + '</strong>' +
+        '<select style="width:auto; margin:0; padding:5px 8px; font-size:12px;" onchange="setTrkStage(\'' + esc(u.id) + '\',this.value)">' +
+        ['packed','dispatched','en_route','arrived','setup_done'].map(s => '<option value="' + s + '"' + (u.stage === s ? ' selected' : '') + '>' + s + '</option>').join('') +
+        '</select></div><div class="mut" style="font-size:12px;">' + esc(u.driverName || '') + ' · ' + esc(u.vehicleNo || '') + ' · ' + esc(u.locationLabel || '') + '</div></div>'
+      ).join('') || '<p class="mut" style="font-size:12px;">कोई ट्रैकिंग यूनिट नहीं।</p>';
+    }
+
+    function renderComplaints() {
+      const q = (document.getElementById('cmpSearch').value || '').trim().toLowerCase();
+      const st = document.getElementById('cmpFilter').value;
+      const rows = (S.complaints || []).filter(c => {
+        if (st !== 'all' && c.status !== st) return false;
+        if (!q) return true;
+        return [c.ticket, c.cat, c.text, c.reply].join(' ').toLowerCase().includes(q);
+      });
+      document.getElementById('cmpList').innerHTML = rows.map(c =>
+        '<div class="item"><div class="row"><strong class="mono">' + esc(c.ticket) + (c.cat ? ' · ' + esc(c.cat) : '') + '</strong>' +
+        '<div style="display:flex; gap:6px; align-items:center;">' +
+        '<select style="width:auto; margin:0; padding:5px 7px; font-size:11px;" onchange="setCmpStatus(\'' + esc(c.id) + '\',this.value)">' +
+        ['open','in_review','resolved'].map(x => '<option value="' + x + '"' + (c.status === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+        '<button type="button" class="btn btn-d btn-sm" onclick="askDelCmp(\'' + esc(c.id) + '\',\'' + esc(c.ticket) + '\')">हटाएँ</button></div></div>' +
+        '<div style="margin-top:4px;">' + esc(c.text) + '</div>' +
+        '<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">' +
+        '<input type="text" id="r_' + esc(c.id) + '" value="' + esc(c.reply || '') + '" placeholder="Admin का जवाब लिखें..." style="margin:0; flex:1; min-width:160px;" />' +
+        '<button type="button" class="btn btn-o btn-sm" onclick="rCmp(\'' + esc(c.id) + '\',\'in_review\')">सेव करें</button>' +
+        '<button type="button" class="btn btn-g btn-sm" onclick="rCmp(\'' + esc(c.id) + '\',\'resolved\')">हल करें</button></div></div>'
+      ).join('') || '<p class="mut" style="font-size:12px;">कोई शिकायत नहीं।</p>';
+    }
+
+    function updateSettingsPreview() {
+      const wa = waUrl(document.getElementById('sWa').value, 'Namaste ' + (document.getElementById('sBiz').value || 'SK Events Pariwar'));
+      const upi = (document.getElementById('sUpi').value || '').trim();
+      const upiOk = upi && upi.includes('@') && !/\s/.test(upi);
+      document.getElementById('setPreview').innerHTML =
+        'WhatsApp: ' + (wa ? '<a class="ok-t" href="' + wa + '" target="_blank" rel="noreferrer">सही लिंक (टेस्ट)</a>' : '<span class="mut">सेट नहीं</span>') +
+        ' &nbsp;|&nbsp; UPI: ' + (upiOk ? '<span class="ok-t mono">' + esc(upi) + ' ✓</span>' : '<span class="mut">सेट नहीं</span>');
+    }
+
+    function saveSet() {
+      const wa = digits(document.getElementById('sWa').value);
+      const upi = document.getElementById('sUpi').value.trim();
+      const email = document.getElementById('sEmail').value.trim();
+      const errBox = document.getElementById('setErr');
+      if (wa && (wa.length < 10 || wa.length > 15)) {
+        errBox.textContent = 'WhatsApp नंबर 10 से 15 अंकों का होना चाहिए (91 सहित)।'; errBox.classList.remove('hidden'); return;
+      }
+      if (upi && (!upi.includes('@') || /\s/.test(upi) || upi.length < 5)) {
+        errBox.textContent = 'सही UPI ID दर्ज करें (जैसे name@okaxis — बिना स्पेस)।'; errBox.classList.remove('hidden'); return;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errBox.textContent = 'सही सपोर्ट ईमेल दर्ज करें।'; errBox.classList.remove('hidden'); return;
+      }
+      errBox.classList.add('hidden');
+      S.settings = {
+        bizName: document.getElementById('sBiz').value.trim() || 'SK Events Pariwar',
+        wa, upi,
+        upiName: document.getElementById('sUpiName').value.trim() || 'SK Events Pariwar',
+        email: email || 'skeventspariwar@gmail.com'
+      };
+      save(); updateSettingsPreview(); toast('सेटिंग्स सेव हो गईं!');
+    }
+
+    async function changePass() {
+      const oldP = document.getElementById('cpOld').value.trim();
+      const newP = document.getElementById('cpNew').value.trim();
+      const cnfP = document.getElementById('cpConf').value.trim();
+      if (!oldP || newP.length < 6 || newP !== cnfP) { toast('सही वर्तमान पासकोड और समान नया पासकोड (6+ अक्षर) दें।'); return; }
+      try {
+        if ((await sha256(S.adminSalt + ':' + oldP)) !== S.adminHash) { toast('वर्तमान पासकोड गलत है!'); return; }
+        S.adminSalt = randHex(16);
+        S.adminHash = await sha256(S.adminSalt + ':' + newP);
+        save();
+        document.getElementById('cpOld').value = ''; document.getElementById('cpNew').value = ''; document.getElementById('cpConf').value = '';
+        toast('Admin पासकोड अपडेट हो गया!');
+      } catch { toast('ब्राउज़र एन्क्रिप्शन उपलब्ध नहीं है।'); }
+    }
+
+    function setWallet() { const v = Number(document.getElementById('wVal').value); if (Number.isFinite(v) && v >= 0) { S.wallet = Math.round(v); save(); toast('वॉलेट अपडेट: ' + inr(S.wallet)); } }
+    function addWallet(n) { S.wallet = Math.max(0, Math.round((Number(S.wallet) || 0) + n)); save(); document.getElementById('wVal').value = S.wallet; toast('वॉलेट अपडेट: ' + inr(S.wallet)); }
+    function vPay(id, ok) { const b = S.bookings.find(x => x.id === id); if (!b) return; b.payStatus = ok ? 'verified' : 'rejected'; b.advPaid = ok ? b.advReq : 0; b.status = ok ? 'confirmed' : 'pending'; save(); renderAll(); toast(ok ? '70% एडवांस Verified!' : 'UTR Rejected.'); }
+    function askRejectPay(id, inv) { askConfirm('UTR अस्वीकार करें?', inv + ' का UTR अस्वीकार कर दें?', 'अस्वीकार करें', () => vPay(id, false)); }
+    function setBkStatus(id, st) { const b = S.bookings.find(x => x.id === id); if (!b) return; b.status = st; save(); renderAll(); toast('स्टेटस: ' + st); }
+    function askDelBk(id, inv) { askConfirm('बुकिंग हटाएँ?', inv + ' को स्थायी रूप से हटा दें?', 'स्थायी हटाएँ', () => { S.bookings = S.bookings.filter(x => x.id !== id); save(); renderAll(); toast('बुकिंग हटाई गई।'); }); }
+    function vKyc(id, ok) { const p = S.providers.find(x => x.id === id); if (!p) return; p.kycStatus = ok ? 'verified' : 'rejected'; save(); renderAll(); toast(ok ? 'KYC Verified!' : 'KYC Rejected.'); }
+    function askDelKyc(id, name) { askConfirm('पार्टनर हटाएँ?', name + ' का KYC रिकॉर्ड हटा दें?', 'हटाएँ', () => { S.providers = S.providers.filter(x => x.id !== id); save(); renderAll(); toast('रिकॉर्ड हटाया गया।'); }); }
+    function askDelPkg(id) { askConfirm('पैकेज हटाएँ?', 'इस कस्टम पैकेज को हटा दें?', 'हटाएँ', () => { S.packages = (S.packages || []).filter(x => x.id !== id); save(); renderAll(); toast('पैकेज हटाया गया।'); }); }
+    function setTrkStage(id, st) { const u = (S.tracking || []).find(x => x.id === id); if (!u) return; u.stage = st; save(); toast('ट्रैकिंग: ' + st); }
+    function setCmpStatus(id, st) { const c = S.complaints.find(x => x.id === id); if (!c) return; c.status = st; save(); renderAll(); toast('शिकायत: ' + st); }
+    function rCmp(id, st) { const c = S.complaints.find(x => x.id === id); if (!c) return; c.reply = (document.getElementById('r_' + id).value || '').trim(); c.status = st || 'resolved'; save(); renderAll(); toast('शिकायत अपडेट हो गई।'); }
+    function askDelCmp(id, tno) { askConfirm('शिकायत हटाएँ?', 'टिकट ' + tno + ' हटा दें?', 'हटाएँ', () => { S.complaints = S.complaints.filter(x => x.id !== id); save(); renderAll(); toast('शिकायत हटाई गई।'); }); }
+
+    function exportBookingsCsv() {
+      const rows = [['Invoice','Package','Customer','Phone','Date','Location','Total','AdvReq','AdvPaid','PayStatus','UTR','Status','Notes']];
+      (S.bookings || []).forEach(b => rows.push([b.invoice, b.pkg, b.customer || '', b.phone || '', b.date, b.location, b.total, b.advReq, b.advPaid, b.payStatus, b.utr, b.status, b.notes || '']));
+      dlCsv('sk-events-bookings.csv', rows);
+      toast('बुकिंग CSV डाउनलोड हो गई।');
+    }
+    function exportComplaintsCsv() {
+      const rows = [['Ticket','Category','Status','Complaint','Reply']];
+      (S.complaints || []).forEach(c => rows.push([c.ticket, c.cat || '', c.status, c.text, c.reply || '']));
+      dlCsv('sk-events-complaints.csv', rows);
+      toast('शिकायत CSV डाउनलोड हो गई।');
+    }
+
+    document.getElementById('sWa').addEventListener('input', updateSettingsPreview);
+    document.getElementById('sUpi').addEventListener('input', updateSettingsPreview);
+    applyTheme();
+    renderGate();
+  </script>
+</body>
+</html>

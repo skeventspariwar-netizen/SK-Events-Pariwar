@@ -156,6 +156,7 @@ app.get('/api/admin/status', adminRateLimiter, (req: Request, res: Response) => 
   res.json({
     configured: source !== 'none',
     source,
+    persistent: source === 'env',
     authenticated: isValidAdminSession(req),
   });
 });
@@ -178,7 +179,7 @@ app.post('/api/admin/setup', adminRateLimiter, (req: Request, res: Response) => 
 
   claimedAdminHash = hashPasscode(passcode);
   const { token, expiresInMs } = issueSessionToken();
-  res.status(201).json({ token, expiresInMs, source: 'claimed' });
+  res.status(201).json({ token, expiresInMs, source: 'claimed', persistent: false });
 });
 
 app.post('/api/admin/login', adminRateLimiter, (req: Request, res: Response) => {
@@ -244,6 +245,13 @@ app.post('/api/admin/change-password', adminRateLimiter, (req: Request, res: Res
     return;
   }
 
+  const currentPasscode =
+    typeof req.body?.currentPasscode === 'string' ? req.body.currentPasscode.trim() : '';
+  if (!currentPasscode || !claimedAdminHash || !verifyPasscode(currentPasscode, claimedAdminHash)) {
+    res.status(401).json({ error: 'Current Admin passcode is incorrect.' });
+    return;
+  }
+
   const newPasscode = typeof req.body?.newPasscode === 'string' ? req.body.newPasscode.trim() : '';
   if (newPasscode.length < 6 || newPasscode.length > 64) {
     res.status(400).json({
@@ -263,6 +271,225 @@ app.post('/api/admin/logout', adminRateLimiter, (req: Request, res: Response) =>
   const token = extractBearerToken(req);
   if (token) adminSessions.delete(token);
   res.json({ ok: true });
+});
+
+// --- Razorpay Payment Gateway (Server-Side Order Creation & HMAC Signature Verification) ---
+interface PendingRazorpayOrder {
+  orderId: string;
+  bookingId: string;
+  invoiceNo: string;
+  amountPaise: number;
+  createdAt: number;
+  verified: boolean;
+}
+
+const RAZORPAY_ORDER_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+const pendingRazorpayOrders = new Map<string, PendingRazorpayOrder>();
+const razorpayRateLimiter = createRateLimiter('razorpay', 25, 60 * 1000);
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [id, rec] of pendingRazorpayOrders.entries()) {
+    if (now - rec.createdAt > RAZORPAY_ORDER_TTL_MS) {
+      pendingRazorpayOrders.delete(id);
+    }
+  }
+}, 5 * 60 * 1000).unref();
+
+function getRazorpayConfig(): {
+  configured: boolean;
+  keyId: string | null;
+  keySecret: string | null;
+  mode: 'live' | 'test' | 'unconfigured';
+} {
+  const keyId = process.env.RAZORPAY_KEY_ID?.trim() || '';
+  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim() || '';
+  if (!keyId || !keySecret || keyId === 'MY_RAZORPAY_KEY_ID' || keySecret === 'MY_RAZORPAY_KEY_SECRET') {
+    return { configured: false, keyId: null, keySecret: null, mode: 'unconfigured' };
+  }
+  const mode = keyId.startsWith('rzp_live_') ? 'live' : 'test';
+  return { configured: true, keyId, keySecret, mode };
+}
+
+function razorpayAuthHeader(keyId: string, keySecret: string): string {
+  return `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`;
+}
+
+app.get('/api/razorpay/config', razorpayRateLimiter, (_req: Request, res: Response) => {
+  const cfg = getRazorpayConfig();
+  res.json({
+    configured: cfg.configured,
+    mode: cfg.mode,
+    keyId: cfg.configured ? cfg.keyId : null,
+  });
+});
+
+app.post('/api/razorpay/create-order', razorpayRateLimiter, async (req: Request, res: Response) => {
+  const cfg = getRazorpayConfig();
+  if (!cfg.configured || !cfg.keyId || !cfg.keySecret) {
+    res.status(503).json({
+      error:
+        'Razorpay keys are not configured in Settings > Secrets yet. Please use Direct UPI + UTR verification.',
+    });
+    return;
+  }
+
+  const bookingId = typeof req.body?.bookingId === 'string' ? req.body.bookingId.trim() : '';
+  const invoiceNo = typeof req.body?.invoiceNo === 'string' ? req.body.invoiceNo.trim().slice(0, 32) : '';
+  const amountInr = Math.round(Number(req.body?.amountInr));
+
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(bookingId)) {
+    res.status(400).json({ error: 'Invalid booking reference.' });
+    return;
+  }
+  if (!Number.isFinite(amountInr) || amountInr < 1 || amountInr > 10000000) {
+    res.status(400).json({ error: 'Payment amount must be between ₹1 and ₹1,00,00,000.' });
+    return;
+  }
+
+  const amountPaise = amountInr * 100;
+  const receipt = (invoiceNo || bookingId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || `bk_${Date.now()}`;
+
+  try {
+    const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        Authorization: razorpayAuthHeader(cfg.keyId, cfg.keySecret),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: amountPaise,
+        currency: 'INR',
+        receipt,
+        notes: {
+          bookingId,
+          invoiceNo: receipt,
+        },
+      }),
+    });
+
+    const data = (await rzpRes.json()) as {
+      id?: string;
+      amount?: number;
+      currency?: string;
+      error?: { description?: string };
+    };
+
+    if (!rzpRes.ok || !data.id) {
+      console.error('[Razorpay Order Error]', data.error?.description || rzpRes.status);
+      res.status(502).json({
+        error: data.error?.description || 'Unable to create Razorpay order right now.',
+      });
+      return;
+    }
+
+    pendingRazorpayOrders.set(data.id, {
+      orderId: data.id,
+      bookingId,
+      invoiceNo: receipt,
+      amountPaise,
+      createdAt: Date.now(),
+      verified: false,
+    });
+
+    res.json({
+      orderId: data.id,
+      amount: data.amount ?? amountPaise,
+      currency: data.currency || 'INR',
+      keyId: cfg.keyId,
+      mode: cfg.mode,
+    });
+  } catch (err: unknown) {
+    console.error('[Razorpay Order Exception]', err instanceof Error ? err.message : err);
+    res.status(502).json({ error: 'Could not reach Razorpay servers. Please try again.' });
+  }
+});
+
+app.post('/api/razorpay/verify', razorpayRateLimiter, async (req: Request, res: Response) => {
+  const cfg = getRazorpayConfig();
+  if (!cfg.configured || !cfg.keyId || !cfg.keySecret) {
+    res.status(503).json({ error: 'Razorpay is not configured on this server.' });
+    return;
+  }
+
+  const bookingId = typeof req.body?.bookingId === 'string' ? req.body.bookingId.trim() : '';
+  const orderId = typeof req.body?.razorpay_order_id === 'string' ? req.body.razorpay_order_id.trim() : '';
+  const paymentId = typeof req.body?.razorpay_payment_id === 'string' ? req.body.razorpay_payment_id.trim() : '';
+  const signature = typeof req.body?.razorpay_signature === 'string' ? req.body.razorpay_signature.trim() : '';
+
+  if (
+    !/^order_[a-zA-Z0-9]+$/.test(orderId) ||
+    !/^pay_[a-zA-Z0-9]+$/.test(paymentId) ||
+    !/^[a-fA-F0-9]{64}$/.test(signature) ||
+    !/^[a-zA-Z0-9_-]{1,128}$/.test(bookingId)
+  ) {
+    res.status(400).json({ error: 'Invalid payment verification details.' });
+    return;
+  }
+
+  const pending = pendingRazorpayOrders.get(orderId);
+  if (pending && pending.bookingId !== bookingId) {
+    res.status(400).json({ error: 'Payment order does not match this booking.' });
+    return;
+  }
+  if (pending?.verified) {
+    res.status(409).json({ error: 'This payment order has already been verified.' });
+    return;
+  }
+
+  const expectedHex = crypto
+    .createHmac('sha256', cfg.keySecret)
+    .update(`${orderId}|${paymentId}`)
+    .digest('hex');
+
+  const expectedBuf = Buffer.from(expectedHex, 'hex');
+  const actualBuf = Buffer.from(signature, 'hex');
+  if (expectedBuf.length !== actualBuf.length || !crypto.timingSafeEqual(expectedBuf, actualBuf)) {
+    res.status(400).json({ error: 'Payment signature verification failed.' });
+    return;
+  }
+
+  // Confirm status and amount directly with Razorpay REST API
+  let confirmedAmountInr = pending ? Math.round(pending.amountPaise / 100) : 0;
+  try {
+    const payRes = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+      headers: { Authorization: razorpayAuthHeader(cfg.keyId, cfg.keySecret) },
+    });
+    if (payRes.ok) {
+      const payData = (await payRes.json()) as {
+        order_id?: string;
+        amount?: number;
+        status?: string;
+      };
+      if (payData.order_id && payData.order_id !== orderId) {
+        res.status(400).json({ error: 'Payment ID does not belong to this order.' });
+        return;
+      }
+      if (payData.status && payData.status !== 'captured' && payData.status !== 'authorized') {
+        res.status(400).json({ error: `Payment is in "${payData.status}" state and not completed.` });
+        return;
+      }
+      if (typeof payData.amount === 'number' && Number.isFinite(payData.amount)) {
+        if (pending && payData.amount !== pending.amountPaise) {
+          res.status(400).json({ error: 'Paid amount does not match the ordered amount.' });
+          return;
+        }
+        confirmedAmountInr = Math.round(payData.amount / 100);
+      }
+    }
+  } catch (err: unknown) {
+    console.warn('[Razorpay Status Check Skipped]', err instanceof Error ? err.message : err);
+  }
+
+  if (pending) pending.verified = true;
+
+  res.json({
+    verified: true,
+    orderId,
+    paymentId,
+    amountInr: confirmedAmountInr,
+    mode: cfg.mode,
+  });
 });
 
 // --- Gemini AI Event Planner ---

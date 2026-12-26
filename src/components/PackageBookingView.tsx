@@ -13,7 +13,14 @@ import {
   Search,
   ShieldAlert,
   ArrowUpNarrowWide,
+  Music,
+  RotateCcw,
 } from 'lucide-react';
+import {
+  calculateBandAdjustment,
+  getBandConfig,
+  getDefaultInstrumentIds,
+} from '../data/bandOptions';
 import { ADVANCE_RATE, formatInr } from '../data/catalog';
 import { GovtRuleProfile } from '../data/govtRules';
 import { TranslationStrings } from '../data/i18n';
@@ -120,6 +127,15 @@ export function PackageBookingView({
   );
   const [originalRate, setOriginalRate] = useState(initialFirst?.basePrice || 5000);
   const [estimatedAmount, setEstimatedAmount] = useState(initialFirst?.basePrice || 5000);
+  const [manualRateOffset, setManualRateOffset] = useState(0);
+  const initialBandConfig = useMemo(
+    () => (category === 'band' && initialFirst ? getBandConfig(initialFirst.id) : null),
+    [category, initialFirst]
+  );
+  const [bandMembers, setBandMembers] = useState<number>(initialBandConfig?.defaultMembers ?? 6);
+  const [selectedInstruments, setSelectedInstruments] = useState<string[]>(
+    initialBandConfig ? getDefaultInstrumentIds(initialBandConfig) : []
+  );
   const [rateNote, setRateNote] = useState('');
   const [eventDate, setEventDate] = useState(() => {
     const d = new Date();
@@ -132,6 +148,17 @@ export function PackageBookingView({
   const [notes, setNotes] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const bookingPhotoInputRef = useRef<HTMLInputElement>(null);
+
+  const activeBandConfig = useMemo(
+    () => (category === 'band' ? getBandConfig(selectedId) : null),
+    [category, selectedId]
+  );
+  const bandAdjustment = useMemo(() => {
+    if (!activeBandConfig) {
+      return { memberDeltaAmount: 0, instrumentAddOnAmount: 0, totalAdjustment: 0 };
+    }
+    return calculateBandAdjustment(activeBandConfig, bandMembers, selectedInstruments);
+  }, [activeBandConfig, bandMembers, selectedInstruments]);
 
   // Partner custom package creator / inline package editor
   const [showAddPkg, setShowAddPkg] = useState(false);
@@ -173,11 +200,65 @@ export function PackageBookingView({
     setSelectedId(pkg.id);
     setPackageName(language === 'hi' ? pkg.nameHi : pkg.nameEn);
     setOriginalRate(pkg.basePrice);
+    setManualRateOffset(0);
+    if (category === 'band') {
+      const cfg = getBandConfig(pkg.id);
+      setBandMembers(cfg.defaultMembers);
+      setSelectedInstruments(getDefaultInstrumentIds(cfg));
+    }
     setEstimatedAmount(pkg.basePrice);
   };
 
+  const applyBandPricing = (nextMembers: number, nextInstruments: string[], nextOffset = manualRateOffset) => {
+    if (!activeBandConfig) return;
+    const adj = calculateBandAdjustment(activeBandConfig, nextMembers, nextInstruments);
+    setEstimatedAmount(Math.max(500, originalRate + adj.totalAdjustment + nextOffset));
+  };
+
+  const updateBandMembers = (nextVal: number) => {
+    if (!activeBandConfig) return;
+    const clamped = Math.min(activeBandConfig.maxMembers, Math.max(activeBandConfig.minMembers, Math.round(nextVal)));
+    setBandMembers(clamped);
+    applyBandPricing(clamped, selectedInstruments);
+  };
+
+  const toggleInstrument = (instrumentId: string) => {
+    if (!activeBandConfig) return;
+    const exists = selectedInstruments.includes(instrumentId);
+    if (exists && selectedInstruments.length <= 1) {
+      onNotify(
+        'info',
+        language === 'hi'
+          ? 'कम से कम 1 वाद्ययंत्र चुना रहना चाहिए।'
+          : 'At least 1 instrument must remain selected.'
+      );
+      return;
+    }
+    const next = exists
+      ? selectedInstruments.filter((id) => id !== instrumentId)
+      : [...selectedInstruments, instrumentId];
+    setSelectedInstruments(next);
+    applyBandPricing(bandMembers, next);
+  };
+
+  const resetBandLineup = () => {
+    if (!activeBandConfig) return;
+    const defaults = getDefaultInstrumentIds(activeBandConfig);
+    setBandMembers(activeBandConfig.defaultMembers);
+    setSelectedInstruments(defaults);
+    setManualRateOffset(0);
+    setEstimatedAmount(Math.max(500, originalRate));
+  };
+
   const adjustRate = (delta: number) => {
-    setEstimatedAmount((prev) => Math.max(500, prev + delta));
+    setEstimatedAmount((prev) => {
+      const next = Math.max(500, prev + delta);
+      if (category === 'band' && activeBandConfig) {
+        const adj = calculateBandAdjustment(activeBandConfig, bandMembers, selectedInstruments);
+        setManualRateOffset(next - (originalRate + adj.totalAdjustment));
+      }
+      return next;
+    });
   };
 
   const handleBookingPhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -247,10 +328,40 @@ export function PackageBookingView({
     });
     if (selectedId === pkg.id) {
       setOriginalRate(base);
-      setEstimatedAmount(base);
+      setManualRateOffset(0);
+      setEstimatedAmount(
+        category === 'band' && activeBandConfig
+          ? Math.max(500, base + bandAdjustment.totalAdjustment)
+          : base
+      );
     }
     setEditingPkgId(null);
   };
+
+  const isBandCustomized = useMemo(() => {
+    if (!activeBandConfig) return false;
+    const defaultIds = getDefaultInstrumentIds(activeBandConfig);
+    return (
+      bandMembers !== activeBandConfig.defaultMembers ||
+      selectedInstruments.length !== defaultIds.length ||
+      defaultIds.some((id) => !selectedInstruments.includes(id))
+    );
+  }, [activeBandConfig, bandMembers, selectedInstruments]);
+
+  const selectedInstrumentNames = useMemo(() => {
+    if (!activeBandConfig) return [] as string[];
+    return activeBandConfig.instruments
+      .filter((inst) => selectedInstruments.includes(inst.id))
+      .map((inst) => (language === 'hi' ? inst.nameHi : inst.nameEn));
+  }, [activeBandConfig, selectedInstruments, language]);
+
+  const bandLineupSummary = useMemo(() => {
+    if (!activeBandConfig) return '';
+    const instText = selectedInstrumentNames.join(', ');
+    return language === 'hi'
+      ? `बैंड सेटअप: ${bandMembers} सदस्य | वाद्ययंत्र: ${instText}`
+      : `Band Lineup: ${bandMembers} members | Instruments: ${instText}`;
+  }, [activeBandConfig, bandMembers, selectedInstrumentNames, language]);
 
   const spaceMultiplier = spaceText.includes('3')
     ? 1.5
@@ -271,6 +382,7 @@ export function PackageBookingView({
       onNotify('error', language === 'hi' ? 'कृपया बताएं कितनी जगह में लगाना है।' : 'Please specify how many spaces are needed.');
       return;
     }
+    const combinedNotes = [bandLineupSummary, notes.trim()].filter(Boolean).join('\n');
     const ok = onCreateBooking({
       category: bookingCategoryLabel,
       packageName: packageName.trim(),
@@ -283,11 +395,11 @@ export function PackageBookingView({
       rateNote:
         rateNote.trim() ||
         (rateDiff !== 0
-          ? `${role === 'take' ? 'Customer' : 'Partner'} adjusted daily rate ${rateDiff > 0 ? '+' : ''}${formatInr(rateDiff)}`
+          ? `${isBandCustomized ? `Band customized (${bandMembers} members) · ` : ''}${role === 'take' ? 'Customer' : 'Partner'} adjusted daily rate ${rateDiff > 0 ? '+' : ''}${formatInr(rateDiff)}`
           : ''),
       photos,
       payAdvance: false,
-      notes: notes.trim(),
+      notes: combinedNotes,
     });
 
     if (ok) {
@@ -328,7 +440,7 @@ export function PackageBookingView({
 
   const waHref = buildWhatsAppUrl(
     businessSettings.whatsappNumber,
-    `Hello ${businessSettings.businessName}, I am interested in ${packageName} (${bookingCategoryLabel}) on ${eventDate} for ${days} day(s), ${spaceText}, location: ${location.label} (~${location.distanceKm} km). Rate: ${formatInr(calculatedTotal)} | 70% Advance: ${formatInr(advanceAmount)}.`
+    `Hello ${businessSettings.businessName}, I am interested in ${packageName} (${bookingCategoryLabel})${bandLineupSummary ? ` — ${bandLineupSummary}` : ''} on ${eventDate} for ${days} day(s), ${spaceText}, location: ${location.label} (~${location.distanceKm} km). Rate: ${formatInr(calculatedTotal)} | 70% Advance: ${formatInr(advanceAmount)}.`
   );
 
   return (
@@ -591,6 +703,11 @@ export function PackageBookingView({
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-3 h-3" /> {pkg.setupTime}
                         </span>
+                        {category === 'band' && (
+                          <span className="inline-flex items-center gap-1 text-[#725013] dark:text-[#E3C15B] font-medium">
+                            <Music className="w-3 h-3" /> {getBandConfig(pkg.id).defaultMembers} {language === 'hi' ? 'सदस्य' : 'members'} · {getBandConfig(pkg.id).instruments.length} {language === 'hi' ? 'इंस्ट्रूमेंट' : 'options'}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="border-t border-[#EEE8D8] dark:border-white/10 pt-2.5 text-[11px] text-[#6E675C] dark:text-[#A39E93]">
@@ -658,6 +775,152 @@ export function PackageBookingView({
             </div>
           </div>
 
+          {/* Interactive Band Baja Member Count & Instrument Selector */}
+          {category === 'band' && activeBandConfig && (
+            <div className="rounded-xl border border-[#D8CEB3] dark:border-[#D5AA36]/35 bg-[#FCF8EB] dark:bg-[#19160E] p-4 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#725013] dark:text-[#F7EDCB]">
+                    <Music className="w-4 h-4 text-[#B88C1E] dark:text-[#E3C15B]" />
+                    <span>{language === 'hi' ? 'बैंड सदस्य व वाद्ययंत्र चुनें' : 'Band Members & Instruments'}</span>
+                  </h3>
+                  <p className="text-[11px] text-[#6E675C] dark:text-[#A39E93] mt-0.5">
+                    {language === 'hi'
+                      ? `सदस्य सीमा: ${activeBandConfig.minMembers}–${activeBandConfig.maxMembers} · ±${formatInr(activeBandConfig.perMemberRate)}/सदस्य`
+                      : `Crew range: ${activeBandConfig.minMembers}–${activeBandConfig.maxMembers} · ±${formatInr(activeBandConfig.perMemberRate)}/member`}
+                  </p>
+                </div>
+                {(isBandCustomized || manualRateOffset !== 0) && (
+                  <button
+                    type="button"
+                    onClick={resetBandLineup}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#725013] dark:text-[#E3C15B] hover:underline shrink-0"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>{language === 'hi' ? 'रीसेट' : 'Reset'}</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Member Count Adjuster */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-[#3C3832] dark:text-[#D5D1C8]">
+                    {language === 'hi' ? 'सदस्यों की संख्या' : 'Band Member Count'}
+                  </span>
+                  <span className="font-mono text-[11px] text-[#6E675C] dark:text-[#A39E93] tabular-nums">
+                    {language === 'hi' ? `डिफ़ॉल्ट: ${activeBandConfig.defaultMembers}` : `Default: ${activeBandConfig.defaultMembers}`}
+                    {bandAdjustment.memberDeltaAmount !== 0 && (
+                      <span
+                        className={`ml-2 font-semibold ${
+                          bandAdjustment.memberDeltaAmount > 0
+                            ? 'text-amber-700 dark:text-amber-400'
+                            : 'text-emerald-700 dark:text-emerald-400'
+                        }`}
+                      >
+                        {bandAdjustment.memberDeltaAmount > 0 ? '+' : ''}
+                        {formatInr(bandAdjustment.memberDeltaAmount)}
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => updateBandMembers(bandMembers - 1)}
+                    disabled={bandMembers <= activeBandConfig.minMembers}
+                    className="inline-flex items-center justify-center rounded-lg border border-[#D8CEB3] dark:border-white/15 bg-white dark:bg-[#141318] px-3 min-h-[42px] text-[#171614] dark:text-[#F4F2EC] hover:border-[#B88C1E] disabled:opacity-40 disabled:cursor-not-allowed"
+                    aria-label="Decrease band member count"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <input
+                    type="number"
+                    min={activeBandConfig.minMembers}
+                    max={activeBandConfig.maxMembers}
+                    value={bandMembers}
+                    onChange={(e) => updateBandMembers(Number(e.target.value) || activeBandConfig.minMembers)}
+                    aria-label="Band member count"
+                    className="flex-1 px-3 py-2 text-center font-mono text-sm font-semibold rounded-lg border border-[#D8CEB3] dark:border-white/15 bg-white dark:bg-[#141318] text-[#171614] dark:text-[#F4F2EC] tabular-nums min-h-[42px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => updateBandMembers(bandMembers + 1)}
+                    disabled={bandMembers >= activeBandConfig.maxMembers}
+                    className="inline-flex items-center justify-center rounded-lg border border-[#D8CEB3] dark:border-white/15 bg-white dark:bg-[#141318] px-3 min-h-[42px] text-[#171614] dark:text-[#F4F2EC] hover:border-[#B88C1E] disabled:opacity-40 disabled:cursor-not-allowed"
+                    aria-label="Increase band member count"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Instrument Selector Grid */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-[#3C3832] dark:text-[#D5D1C8]">
+                    {language === 'hi' ? 'वाद्ययंत्र चुनें / जोड़ें' : 'Select / Add Instruments'}
+                  </span>
+                  <span className="font-mono text-[11px] text-[#6E675C] dark:text-[#A39E93] tabular-nums">
+                    {selectedInstruments.length}/{activeBandConfig.instruments.length} {language === 'hi' ? 'चुने गए' : 'selected'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {activeBandConfig.instruments.map((inst) => {
+                    const checked = selectedInstruments.includes(inst.id);
+                    const instName = language === 'hi' ? inst.nameHi : inst.nameEn;
+                    return (
+                      <button
+                        key={inst.id}
+                        type="button"
+                        onClick={() => toggleInstrument(inst.id)}
+                        aria-pressed={checked}
+                        className={`flex items-start justify-between gap-2 text-left rounded-lg border px-3 py-2.5 text-xs transition-colors min-h-[44px] ${
+                          checked
+                            ? 'border-[#B88C1E] bg-white text-[#171614] dark:border-[#D5AA36] dark:bg-[#241E11] dark:text-[#F7EDCB]'
+                            : 'border-[#E5DEC9] bg-white/60 text-[#6E675C] dark:border-white/10 dark:bg-[#141318] dark:text-[#A39E93] hover:border-[#B88C1E]/50'
+                        }`}
+                      >
+                        <span className="flex items-start gap-2 min-w-0">
+                          <span
+                            className={`mt-0.5 inline-flex items-center justify-center w-4 h-4 rounded border shrink-0 ${
+                              checked
+                                ? 'border-[#B88C1E] bg-[#B88C1E] text-white dark:border-[#D5AA36] dark:bg-[#D5AA36] dark:text-[#11100C]'
+                                : 'border-[#CFC5AA] dark:border-white/25'
+                            }`}
+                          >
+                            {checked && <Check className="w-3 h-3" />}
+                          </span>
+                          <span className="font-medium leading-snug break-words">{instName}</span>
+                        </span>
+                        <span className="font-mono text-[11px] whitespace-nowrap shrink-0 text-[#956D15] dark:text-[#E3C15B]">
+                          {inst.included
+                            ? language === 'hi'
+                              ? 'शामिल'
+                              : 'Incl.'
+                            : `+${formatInr(inst.pricePerDay)}`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-[#E5DEC9] dark:border-white/10 flex items-center justify-between text-[11px] text-[#57524A] dark:text-[#B3AFA5] tabular-nums">
+                <span>
+                  {language === 'hi' ? 'कस्टम सेटअप अंतर (प्रति दिन)' : 'Lineup adjustment (per day)'}
+                </span>
+                <span className="font-mono font-semibold text-[#725013] dark:text-[#E3C15B]">
+                  {bandAdjustment.totalAdjustment === 0
+                    ? language === 'hi'
+                      ? 'बेस रेट में शामिल'
+                      : 'Base rate'
+                    : `${bandAdjustment.totalAdjustment > 0 ? '+' : ''}${formatInr(bandAdjustment.totalAdjustment)}`}
+                </span>
+              </div>
+            </div>
+          )}
+
           {/* Negotiable / Adjustable Daily Rate (Both Customer & Partner) */}
           <div className="rounded-lg border border-[#E5DEC9] dark:border-white/10 bg-[#FAF8F4] dark:bg-[#19181E] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2 text-xs">
@@ -684,7 +947,14 @@ export function PackageBookingView({
                 min={500}
                 step={500}
                 value={estimatedAmount}
-                onChange={(e) => setEstimatedAmount(Math.max(500, Number(e.target.value) || 0))}
+                onChange={(e) => {
+                  const next = Math.max(500, Number(e.target.value) || 0);
+                  setEstimatedAmount(next);
+                  if (category === 'band' && activeBandConfig) {
+                    const adj = calculateBandAdjustment(activeBandConfig, bandMembers, selectedInstruments);
+                    setManualRateOffset(next - (originalRate + adj.totalAdjustment));
+                  }
+                }}
                 className="flex-1 px-3 py-2 text-center font-mono text-sm font-semibold rounded-lg border border-[#D8CEB3] dark:border-white/15 bg-white dark:bg-[#141318] text-[#171614] dark:text-[#F4F2EC] tabular-nums min-h-[42px]"
               />
               <button

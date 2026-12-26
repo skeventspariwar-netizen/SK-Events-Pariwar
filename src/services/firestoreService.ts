@@ -324,7 +324,7 @@ export async function submitBookingUtr(
   notes: string
 ): Promise<void> {
   const path = `bookings/${bookingId}`;
-  const cleanUtr = clampStr(utr, 32).replace(/[^a-zA-Z0-9-]/g, '');
+  const cleanUtr = clampStr(utr, 32).replace(/[^a-zA-Z0-9_-]/g, '');
   if (cleanUtr.length < 6) {
     throw new Error('Please enter a valid UTR / Transaction ID (minimum 6 characters).');
   }
@@ -492,6 +492,15 @@ export async function updateTrackingStageDoc(
   }
 }
 
+export async function adminDeleteTrackingUnit(unitId: string): Promise<void> {
+  const path = `tracking/${unitId}`;
+  try {
+    await deleteDoc(doc(db, 'tracking', unitId));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
+  }
+}
+
 // ---------------- Reviews (Public Non-PII) ----------------
 
 export function subscribeReviews(onData: (rows: ReviewRecord[]) => void): Unsubscribe {
@@ -617,17 +626,31 @@ export async function createComplaintDoc(
 export async function adminUpdateComplaint(
   complaintId: string,
   status: ComplaintStatus,
-  adminReply: string
+  adminReply: string,
+  priority?: ComplaintRecord['priority']
 ): Promise<void> {
   const path = `complaints/${complaintId}`;
+  const payload: Record<string, unknown> = {
+    status,
+    adminReply: clampStr(adminReply, 500),
+    updatedAt: serverTimestamp(),
+  };
+  if (priority === 'normal' || priority === 'high') {
+    payload.priority = priority;
+  }
   try {
-    await updateDoc(doc(db, 'complaints', complaintId), {
-      status,
-      adminReply: clampStr(adminReply, 500),
-      updatedAt: serverTimestamp(),
-    });
+    await updateDoc(doc(db, 'complaints', complaintId), payload);
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
+export async function adminDeleteComplaint(complaintId: string): Promise<void> {
+  const path = `complaints/${complaintId}`;
+  try {
+    await deleteDoc(doc(db, 'complaints', complaintId));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
   }
 }
 

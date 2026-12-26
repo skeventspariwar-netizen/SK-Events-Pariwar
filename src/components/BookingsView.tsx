@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   MessageCircle,
@@ -14,11 +14,54 @@ import {
   Clock3,
   XCircle,
   ExternalLink,
+  CreditCard,
+  Loader2,
 } from 'lucide-react';
 import { ADVANCE_RATE, formatInr } from '../data/catalog';
 import { TranslationStrings } from '../data/i18n';
 import { BookingRecord, BookingStatus, BusinessSettings, PaymentStatus, ServiceMode } from '../types';
 import { buildUpiPayUrl, buildWhatsAppUrl } from '../services/firestoreService';
+
+interface RazorpayConfig {
+  configured: boolean;
+  mode: 'live' | 'test' | 'unconfigured';
+  keyId: string | null;
+}
+
+interface RazorpaySuccessResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayWindow {
+  Razorpay?: new (options: Record<string, unknown>) => {
+    open: () => void;
+    on: (event: string, handler: (res: { error?: { description?: string } }) => void) => void;
+  };
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    const win = window as unknown as RazorpayWindow;
+    if (win.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(Boolean(win.Razorpay)));
+      existing.addEventListener('error', () => resolve(false));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(Boolean(win.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 interface BookingsViewProps {
   t: TranslationStrings;
@@ -77,10 +120,34 @@ export function BookingsView({
   const [payingBooking, setPayingBooking] = useState<BookingRecord | null>(null);
   const [utrInput, setUtrInput] = useState('');
   const [utrSubmitting, setUtrSubmitting] = useState(false);
+  const [rzpConfig, setRzpConfig] = useState<RazorpayConfig>({
+    configured: false,
+    mode: 'unconfigured',
+    keyId: null,
+  });
+  const [rzpBusy, setRzpBusy] = useState(false);
 
   const [editingRateId, setEditingRateId] = useState<string | null>(null);
   const [rateDraft, setRateDraft] = useState('');
   const [rateNoteDraft, setRateNoteDraft] = useState('');
+
+  useEffect(() => {
+    if (!payingBooking) return;
+    let active = true;
+    fetch('/api/razorpay/config')
+      .then((res) => res.json())
+      .then((data: RazorpayConfig) => {
+        if (active && data && typeof data.configured === 'boolean') {
+          setRzpConfig(data);
+        }
+      })
+      .catch(() => {
+        if (active) setRzpConfig({ configured: false, mode: 'unconfigured', keyId: null });
+      });
+    return () => {
+      active = false;
+    };
+  }, [payingBooking]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -144,6 +211,115 @@ export function BookingsView({
       onNotify('error', err instanceof Error ? err.message : 'Could not submit UTR.');
     } finally {
       setUtrSubmitting(false);
+    }
+  };
+
+  const handleRazorpayPay = async (booking: BookingRecord, advAmount: number) => {
+    if (!rzpConfig.configured) {
+      onNotify('error', 'Razorpay keys are not configured in Settings > Secrets yet.');
+      return;
+    }
+    setRzpBusy(true);
+    try {
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        onNotify('error', 'Could not load Razorpay Checkout. Please check internet connection.');
+        setRzpBusy(false);
+        return;
+      }
+
+      const orderRes = await fetch('/api/razorpay/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: booking.id,
+          invoiceNo: booking.invoiceNo,
+          amountInr: advAmount,
+        }),
+      });
+      const orderData = (await orderRes.json()) as {
+        orderId?: string;
+        amount?: number;
+        currency?: string;
+        keyId?: string;
+        error?: string;
+      };
+
+      if (!orderRes.ok || !orderData.orderId || !orderData.keyId) {
+        onNotify('error', orderData.error || 'Could not start online payment.');
+        setRzpBusy(false);
+        return;
+      }
+
+      const win = window as unknown as RazorpayWindow;
+      const RazorpayCtor = win.Razorpay;
+      if (!RazorpayCtor) {
+        onNotify('error', 'Razorpay Checkout unavailable.');
+        setRzpBusy(false);
+        return;
+      }
+
+      const rzp = new RazorpayCtor({
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || 'INR',
+        name: businessSettings.businessName || 'SK Events Pariwar',
+        description: `70% Advance · ${booking.invoiceNo}`,
+        order_id: orderData.orderId,
+        prefill: {
+          name: booking.customerName || '',
+          email: booking.customerEmail || '',
+          contact: booking.customerPhone || '',
+        },
+        theme: { color: '#B88C1E' },
+        modal: {
+          ondismiss: () => setRzpBusy(false),
+        },
+        handler: async (resp: RazorpaySuccessResponse) => {
+          try {
+            const verifyRes = await fetch('/api/razorpay/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                bookingId: booking.id,
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_signature: resp.razorpay_signature,
+              }),
+            });
+            const verifyData = (await verifyRes.json()) as {
+              verified?: boolean;
+              paymentId?: string;
+              orderId?: string;
+              amountInr?: number;
+              error?: string;
+            };
+            if (!verifyRes.ok || !verifyData.verified) {
+              onNotify('error', verifyData.error || 'Payment verification failed. Contact support.');
+              return;
+            }
+            const tag = `[Razorpay Verified · ${verifyData.orderId || resp.razorpay_order_id} · ₹${verifyData.amountInr || advAmount}]`;
+            const mergedNote = [booking.notes || '', tag].filter(Boolean).join('\n').slice(0, 500);
+            await onSubmitUtr(booking.id, verifyData.paymentId || resp.razorpay_payment_id, mergedNote);
+            setPayingBooking(null);
+            setUtrInput('');
+            onNotify('success', 'Razorpay payment verified and attached to your booking!');
+          } catch {
+            onNotify('error', 'Payment received but verification failed. Please share payment ID with support.');
+          } finally {
+            setRzpBusy(false);
+          }
+        },
+      });
+
+      rzp.on('payment.failed', (evt) => {
+        setRzpBusy(false);
+        onNotify('error', evt?.error?.description || 'Payment failed or cancelled.');
+      });
+      rzp.open();
+    } catch {
+      setRzpBusy(false);
+      onNotify('error', 'Network error while opening Razorpay Checkout.');
     }
   };
 
@@ -456,6 +632,44 @@ export function BookingsView({
                   <span className="font-mono text-lg">{formatInr(advAmount)}</span>
                 </div>
               </div>
+
+              {/* Razorpay Online Payment Option */}
+              {payingBooking.paymentStatus === 'submitted' ? (
+                <div className="rounded-lg border border-sky-500/35 bg-sky-50 dark:bg-sky-950/25 px-3 py-2 text-[11px] text-sky-800 dark:text-sky-300">
+                  Payment reference <code className="font-mono font-semibold">{payingBooking.paymentUtr}</code> is already submitted and waiting for Admin verification. Do not pay again unless Admin rejects it.
+                </div>
+              ) : rzpConfig.configured ? (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    disabled={rzpBusy || utrSubmitting}
+                    onClick={() => void handleRazorpayPay(payingBooking, advAmount)}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F4C81] hover:bg-[#0B3C66] text-white font-semibold text-sm px-4 py-3 min-h-[44px] disabled:opacity-60"
+                  >
+                    {rzpBusy ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <CreditCard className="w-4 h-4" />
+                    )}
+                    <span>
+                      {rzpBusy
+                        ? 'Opening Razorpay...'
+                        : `Pay ${formatInr(advAmount)} Online (Razorpay)`}
+                    </span>
+                    <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-white/20">
+                      {rzpConfig.mode === 'live' ? 'Live' : 'Test'}
+                    </span>
+                  </button>
+                  <p className="text-[11px] text-center text-[#6E675C] dark:text-[#9A958A]">
+                    UPI, Cards, Netbanking &amp; Wallets · Or pay via Direct UPI below
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-lg border border-[#E5DEC9] dark:border-white/10 bg-[#FAF8F4] dark:bg-[#1B1A20] px-3 py-2 text-[11px] text-[#6E675C] dark:text-[#A39E93]">
+                  Razorpay online checkout is ready — add <code className="font-mono">RAZORPAY_KEY_ID</code> &amp;{' '}
+                  <code className="font-mono">RAZORPAY_KEY_SECRET</code> in Settings &gt; Secrets to enable instant online payments. Direct UPI + UTR works below.
+                </div>
+              )}
 
               {upiUrl ? (
                 <div className="space-y-3">

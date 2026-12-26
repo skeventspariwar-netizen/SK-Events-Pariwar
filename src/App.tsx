@@ -44,6 +44,8 @@ import { LANGUAGE_OPTIONS, getStrings } from './data/i18n';
 import {
   DEFAULT_BUSINESS_SETTINGS,
   adminDeleteBooking,
+  adminDeleteComplaint,
+  adminDeleteTrackingUnit,
   adminUpdateBooking,
   adminUpdateComplaint,
   buildWhatsAppUrl,
@@ -53,6 +55,7 @@ import {
   createPackageDoc,
   createReviewDoc,
   createTrackingDoc,
+  deletePackageDoc,
   negotiateBookingRate,
   saveBusinessSettings,
   submitBookingUtr,
@@ -595,6 +598,45 @@ export default function App() {
       .catch(() => notify('error', 'Could not delete booking.'));
   };
 
+  const handleUpdateBookingNote = (id: string, notes: string) => {
+    if (!isGoogleAdmin) {
+      notify('error', 'Only Admin can edit booking notes.');
+      return;
+    }
+    void adminUpdateBooking(id, { notes })
+      .then(() => {
+        pushLog('Admin updated booking note', 'booking');
+        notify('success', 'Booking note saved.');
+      })
+      .catch(() => notify('error', 'Could not save booking note.'));
+  };
+
+  const handleDeleteTrackingUnit = (id: string) => {
+    if (!isGoogleAdmin) {
+      notify('error', 'Only Admin can remove tracking units.');
+      return;
+    }
+    void adminDeleteTrackingUnit(id)
+      .then(() => {
+        pushLog('Tracking unit deleted by Admin', 'tracking');
+        notify('info', 'Tracking unit removed.');
+      })
+      .catch(() => notify('error', 'Could not delete tracking unit.'));
+  };
+
+  const handleDeletePackage = (id: string) => {
+    if (!isGoogleAdmin) {
+      notify('error', 'Only Admin can remove custom packages from Admin panel.');
+      return;
+    }
+    void deletePackageDoc(id)
+      .then(() => {
+        pushLog('Custom package removed by Admin', 'booking');
+        notify('info', 'Custom package removed.');
+      })
+      .catch(() => notify('error', 'Could not delete package.'));
+  };
+
   const handleAddTrackingUnit = (unit: Omit<TrackingUnit, 'id' | 'updatedAt'>) => {
     if (!firebaseUser) return;
     void createTrackingDoc(firebaseUser.uid, unit)
@@ -659,17 +701,35 @@ export default function App() {
       .catch(() => notify('error', 'Could not submit complaint.'));
   };
 
-  const handleUpdateComplaint = (id: string, status: ComplaintStatus, adminReply: string) => {
+  const handleUpdateComplaint = (
+    id: string,
+    status: ComplaintStatus,
+    adminReply: string,
+    priority?: ComplaintRecord['priority']
+  ) => {
     if (!isGoogleAdmin) {
       notify('error', 'Only verified Admin can resolve complaints.');
       return;
     }
-    void adminUpdateComplaint(id, status, adminReply)
+    void adminUpdateComplaint(id, status, adminReply, priority)
       .then(() => {
         pushLog(`Complaint marked ${status.replace('_', ' ')}`, 'complaint');
         notify('success', 'Complaint status & reply saved.');
       })
       .catch(() => notify('error', 'Could not update complaint.'));
+  };
+
+  const handleDeleteComplaint = (id: string) => {
+    if (!isGoogleAdmin) {
+      notify('error', 'Only verified Admin can delete complaints.');
+      return;
+    }
+    void adminDeleteComplaint(id)
+      .then(() => {
+        pushLog('Complaint ticket removed by Admin', 'complaint');
+        notify('info', 'Complaint ticket removed.');
+      })
+      .catch(() => notify('error', 'Could not delete complaint ticket.'));
   };
 
   const handleApplyDraft = (nextDraft: DraftBooking) => {
@@ -1080,6 +1140,7 @@ export default function App() {
           {activePage === 'admin' && (
             <AdminView
               t={t}
+              language={prefs.language}
               isGoogleAdmin={isGoogleAdmin}
               adminEmail={firebaseUser.email || ''}
               adminToken={adminToken}
@@ -1088,9 +1149,17 @@ export default function App() {
               onSaveBusinessSettings={saveBusinessSettings}
               bookings={bookings}
               complaints={complaints}
+              trackingUnits={trackingUnits}
+              customPackages={customPackages}
               onVerifyBookingPayment={handleVerifyBookingPayment}
               onUpdateBookingStatus={handleUpdateBookingStatus}
+              onUpdateBookingNote={handleUpdateBookingNote}
+              onDeleteBooking={handleDeleteBooking}
               onUpdateComplaint={handleUpdateComplaint}
+              onDeleteComplaint={handleDeleteComplaint}
+              onUpdateTrackingStage={handleUpdateTrackingStage}
+              onDeleteTrackingUnit={handleDeleteTrackingUnit}
+              onDeletePackage={handleDeletePackage}
               onNotify={notify}
             />
           )}

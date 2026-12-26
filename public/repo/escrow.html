@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>70% Advance Escrow &amp; UPI — SK Events Pariwar</title>
+  <style>
+    :root { --bg:#0B0B0E; --grad:radial-gradient(circle at top,#241d0b 0%,#0B0B0E 62%); --card:#141318; --el:#1B1A20; --gold:#D5AA36; --gb:#F7EDCB; --bd:rgba(213,170,54,.35); --bds:rgba(255,255,255,.12); --txt:#F4F2EC; --mut:#A39E93; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; }
+    body.light-theme { --bg:#F8F6F1; --grad:radial-gradient(circle at top,#f4e7c1 0%,#F8F6F1 62%); --card:#fff; --el:#FAF8F4; --gold:#B88C1E; --gb:#725013; --bd:rgba(184,140,30,.38); --bds:#E5DEC9; --txt:#171614; --mut:#6E675C; --ok:#15803d; --bad:#dc2626; --warn:#b45309; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; min-height:100dvh; background:var(--grad); background-color:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:15px; line-height:1.45; overflow-x:hidden; }
+    .hidden { display:none !important; }
+    .topbar { position:sticky; top:0; z-index:99; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px; background:color-mix(in srgb,var(--bg) 92%,transparent); backdrop-filter:blur(12px); border-bottom:1px solid var(--bd); }
+    .brand { font-weight:800; color:var(--gb); text-decoration:none; font-size:15px; }
+    .ctl { background:var(--card); color:var(--txt); border:1px solid var(--bd); border-radius:9px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; }
+    .wrap { max-width:720px; margin:0 auto; padding:12px 14px calc(32px + env(safe-area-inset-bottom,0px)); }
+    .card { background:var(--card); border:1px solid var(--bds); border-radius:14px; padding:15px; margin:11px 0; }
+    .gold-card { border-color:var(--bd); }
+    .gb { color:var(--gb); } .gold { color:var(--gold); } .mut { color:var(--mut); } .mono { font-family:ui-monospace,Menlo,monospace; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--mut); margin-top:8px; }
+    input, select { width:100%; padding:10px 12px; margin-top:4px; background:var(--el); color:var(--txt); border:1px solid var(--bds); border-radius:10px; font-size:14px; outline:none; }
+    .btn { width:100%; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:10px; padding:11px 14px; margin-top:10px; background:var(--gold); color:#11100C; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; }
+    .btn-g { background:#15803d; color:#fff; }
+    .rule { background:color-mix(in srgb,var(--gold) 10%,var(--card)); border:1px solid var(--bd); border-radius:12px; padding:12px; font-size:13px; margin-top:10px; }
+    .item { background:var(--el); border:1px solid var(--bds); border-radius:10px; padding:11px; margin-top:8px; font-size:13px; }
+    .badge { font-size:11px; font-weight:700; text-transform:uppercase; }
+    .b-ok { color:var(--ok); } .b-warn { color:var(--warn); } .b-bad { color:var(--bad); }
+    .toast { position:fixed; bottom:calc(16px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); background:#171614; color:#F7EDCB; border:1px solid var(--gold); border-radius:10px; padding:10px 16px; font-size:13px; font-weight:600; z-index:999; max-width:92vw; text-align:center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">← होम · 70% Escrow</a>
+    <div style="display:flex; gap:6px;">
+      <a class="ctl" href="./seeker.html">Bookings</a>
+      <button type="button" class="ctl" id="themeBtn" onclick="toggleTheme()">Light</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card gold-card">
+      <h1 class="gb" style="margin:0 0 6px; font-size:18px;">70% एडवांस / Escrow कैलकुलेटर</h1>
+      <label>कुल बुकिंग राशि (₹)</label>
+      <input type="number" id="escAmt" value="25000" min="500" oninput="calcEsc()" />
+      <div class="rule">
+        <div class="row"><span>70% सुरक्षित एडवांस (UPI से):</span><strong class="mono gb" id="esc70">₹ 17,500</strong></div>
+        <div class="row" style="margin-top:4px;"><span>30% शेष राशि (सेटअप के समय):</span><strong class="mono" id="esc30">₹ 7,500</strong></div>
+      </div>
+    </section>
+
+    <section class="card gold-card">
+      <h2 class="gb" style="margin:0 0 6px; font-size:17px;">UPI से 70% एडवांस भुगतान व UTR सबमिट</h2>
+      <div id="bkList"></div>
+      <div id="payBox" class="hidden" style="margin-top:10px; border-top:1px solid var(--bds); padding-top:10px;">
+        <div id="payInfo" style="font-size:13px;"></div>
+        <div id="upiBlock"></div>
+        <label>12 अंकों का UPI UTR / Reference ID</label>
+        <input type="text" id="utrIn" placeholder="e.g. 435612345678" maxlength="32" />
+        <button type="button" class="btn" onclick="submitUtr()">UTR सबमिट करें</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="gb" style="margin:0 0 6px; font-size:16px;">कैंसिलेशन व रिफंड नियम</h2>
+      <ul style="margin:6px 0 0; padding-left:18px; font-size:13px;">
+        <li>बुकिंग कन्फर्म करने के लिए <b>70% एडवांस</b> देना अनिवार्य है; बाकी <b>30%</b> सेटअप के समय।</li>
+        <li><b>15+ दिन पहले कैंसिल:</b> सत्यापित एडवांस रिफंड (वेन्यू होल्डिंग शुल्क घटाकर)।</li>
+        <li><b>7–14 दिन पहले:</b> 50% एडवांस रिफंड या 90 दिन के भीतर री-शेड्यूल।</li>
+        <li><b>7 दिन से कम:</b> क्रू/गाड़ी रिजर्व होने के कारण सामान्यतः नॉन-रिफंडेबल।</li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script>
+    const KEY = 'sk_events_pariwar_merged_v1';
+    function def() { return { theme:'dark', settings:{ bizName:'SK Events Pariwar', upi:'', upiName:'SK Events Pariwar' }, bookings:[] }; }
+    function load() { try { const p = JSON.parse(localStorage.getItem(KEY) || 'null'); return p ? { ...def(), ...p, settings:{ ...def().settings, ...(p.settings||{}) } } : def(); } catch { return def(); } }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function inr(n) { return '₹ ' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 3000); }
+    let S = load(), curId = null;
+    function applyTheme() { document.body.classList.toggle('light-theme', S.theme === 'light'); document.getElementById('themeBtn').textContent = S.theme === 'light' ? 'Dark' : 'Light'; }
+    function toggleTheme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); }
+    function calcEsc() {
+      const a = Math.max(0, Number(document.getElementById('escAmt').value) || 0), p70 = Math.round(a * 0.7);
+      document.getElementById('esc70').textContent = inr(p70);
+      document.getElementById('esc30').textContent = inr(a - p70);
+    }
+    function renderList() {
+      document.getElementById('bkList').innerHTML = (S.bookings || []).map(b =>
+        '<div class="item"><div class="row"><strong class="mono">' + esc(b.invoice) + '</strong><span class="badge ' + (b.payStatus === 'verified' ? 'b-ok' : b.payStatus === 'rejected' ? 'b-bad' : 'b-warn') + '">' + esc(b.payStatus) + '</span></div>' +
+        '<div>' + esc(b.pkg) + ' — <span class="mono">70% Adv: ' + inr(b.advReq) + '</span></div>' +
+        (b.utr ? '<div class="mono mut" style="font-size:12px;">UTR: ' + esc(b.utr) + '</div>' : '') +
+        (b.payStatus !== 'verified' ? '<button type="button" class="btn" style="padding:8px; margin-top:6px;" onclick="selectBk(\'' + esc(b.id) + '\')">UPI से भुगतान / UTR दर्ज करें</button>' : '') +
+        '</div>'
+      ).join('') || '<p class="mut" style="font-size:13px;">कोई बुकिंग नहीं मिली। <a class="gold" href="./seeker.html">Customer पेज से बुकिंग बनाएं</a></p>';
+    }
+    function selectBk(id) {
+      const b = (S.bookings || []).find(x => x.id === id); if (!b) return;
+      curId = id;
+      document.getElementById('escAmt').value = b.total; calcEsc();
+      document.getElementById('payInfo').innerHTML = '<b>' + esc(b.invoice) + '</b> · ' + esc(b.pkg) + '<br>70% एडवांस देय: <strong class="mono gb">' + inr(b.advReq) + '</strong>';
+      document.getElementById('utrIn').value = b.utr || '';
+      const upiId = (S.settings.upi || '').trim();
+      if (upiId && upiId.includes('@')) {
+        const q = new URLSearchParams({ pa: upiId, pn: S.settings.upiName || S.settings.bizName, am: String(b.advReq), cu: 'INR', tn: '70% Adv ' + b.invoice });
+        document.getElementById('upiBlock').innerHTML = '<div class="rule">UPI ID: <strong class="mono">' + esc(upiId) + '</strong></div><a class="btn btn-g" href="upi://pay?' + q.toString() + '">UPI ऐप खोलें (PhonePe / GPay / Paytm)</a>';
+      } else {
+        document.getElementById('upiBlock').innerHTML = '<div class="rule">अभी UPI ID सेट नहीं है। कृपया <b>admin.html</b> में अपनी आधिकारिक UPI ID सेव करें।</div>';
+      }
+      document.getElementById('payBox').classList.remove('hidden');
+    }
+    function submitUtr() {
+      const b = (S.bookings || []).find(x => x.id === curId);
+      const utr = document.getElementById('utrIn').value.trim().replace(/[^a-zA-Z0-9-]/g, '');
+      if (!b || utr.length < 6) { toast('कृपया सही UTR (कम से कम 6 अक्षर) लिखें।'); return; }
+      b.utr = utr; b.payStatus = 'submitted'; save(); renderList(); toast('UTR सबमिट! Admin सत्यापन के बाद Confirm होगा।');
+    }
+    applyTheme(); calcEsc(); renderList();
+    const qid = new URLSearchParams(location.search).get('id'); if (qid) selectBk(qid);
+  </script>
+</body>
+</html>

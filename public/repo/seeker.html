@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Customer Booking — SK Events Pariwar</title>
+  <style>
+    :root { --bg:#0B0B0E; --grad:radial-gradient(circle at top,#241d0b 0%,#0B0B0E 62%); --card:#141318; --el:#1B1A20; --gold:#D5AA36; --gb:#F7EDCB; --bd:rgba(213,170,54,.35); --bds:rgba(255,255,255,.12); --txt:#F4F2EC; --mut:#A39E93; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; }
+    body.light-theme { --bg:#F8F6F1; --grad:radial-gradient(circle at top,#f4e7c1 0%,#F8F6F1 62%); --card:#fff; --el:#FAF8F4; --gold:#B88C1E; --gb:#725013; --bd:rgba(184,140,30,.38); --bds:#E5DEC9; --txt:#171614; --mut:#6E675C; --ok:#15803d; --bad:#dc2626; --warn:#b45309; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; min-height:100dvh; background:var(--grad); background-color:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:15px; line-height:1.45; overflow-x:hidden; }
+    .hidden { display:none !important; }
+    .topbar { position:sticky; top:0; z-index:99; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px; background:color-mix(in srgb,var(--bg) 92%,transparent); backdrop-filter:blur(12px); border-bottom:1px solid var(--bd); }
+    .brand { font-weight:800; color:var(--gb); text-decoration:none; font-size:15px; }
+    .ctl { background:var(--card); color:var(--txt); border:1px solid var(--bd); border-radius:9px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; }
+    .wrap { max-width:720px; margin:0 auto; padding:12px 14px calc(32px + env(safe-area-inset-bottom,0px)); }
+    .card { background:var(--card); border:1px solid var(--bds); border-radius:14px; padding:15px; margin:11px 0; }
+    .gold-card { border-color:var(--bd); }
+    .gb { color:var(--gb); } .gold { color:var(--gold); } .mut { color:var(--mut); } .mono { font-family:ui-monospace,Menlo,monospace; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .g2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    @media (max-width:520px) { .g2 { grid-template-columns:1fr; } }
+    .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; }
+    .tab { white-space:nowrap; background:var(--el); color:var(--txt); border:1px solid var(--bds); border-radius:9px; padding:8px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+    .tab.active { border-color:var(--gold); color:var(--gb); background:color-mix(in srgb,var(--gold) 14%,var(--el)); }
+    .pkg { background:var(--el); border:1px solid var(--bds); border-radius:12px; padding:11px; margin-top:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .pkg:hover { border-color:var(--gold); }
+    .thumb { width:58px; height:58px; object-fit:cover; border-radius:8px; flex-shrink:0; border:1px solid var(--bds); }
+    .ptag { font-size:12px; font-weight:800; color:var(--gb); white-space:nowrap; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--mut); margin-top:8px; }
+    input, select, textarea { width:100%; padding:10px 12px; margin-top:4px; background:var(--el); color:var(--txt); border:1px solid var(--bds); border-radius:10px; font-size:14px; font-family:inherit; outline:none; }
+    input:focus, select:focus, textarea:focus { border-color:var(--gold); }
+    textarea { min-height:70px; resize:vertical; }
+    .btn { width:100%; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:10px; padding:11px 14px; margin-top:10px; background:var(--gold); color:#11100C; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; }
+    .btn-o { background:transparent; color:var(--gb); border:1px solid var(--bd); }
+    .btn-g { background:#15803d; color:#fff; }
+    .btn-d { background:transparent; color:var(--bad); border:1px solid color-mix(in srgb,var(--bad) 45%,transparent); }
+    .btn-sm { width:auto; margin-top:0; padding:7px 11px; font-size:12px; }
+    .rule { background:color-mix(in srgb,var(--gold) 10%,var(--card)); border:1px solid var(--bd); border-radius:12px; padding:11px; font-size:12px; margin-top:10px; }
+    .item { background:var(--el); border:1px solid var(--bds); border-radius:10px; padding:11px; margin-top:8px; font-size:13px; }
+    .photos { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+    .photos img { width:50px; height:50px; object-fit:cover; border-radius:7px; border:1px solid var(--bds); }
+    .badge { font-size:11px; font-weight:700; text-transform:uppercase; }
+    .b-ok { color:var(--ok); } .b-warn { color:var(--warn); } .b-bad { color:var(--bad); }
+    .stars span { font-size:22px; cursor:pointer; margin-right:3px; }
+    .toast { position:fixed; bottom:calc(16px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); background:#171614; color:#F7EDCB; border:1px solid var(--gold); border-radius:10px; padding:10px 16px; font-size:13px; font-weight:600; z-index:999; max-width:92vw; text-align:center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">← होम · Customer</a>
+    <div style="display:flex; gap:6px;">
+      <a class="ctl" href="./escrow.html">70% UPI</a>
+      <a class="ctl" href="./features-hub.html">Tools</a>
+      <button type="button" class="ctl" id="themeBtn" onclick="toggleTheme()">Light</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card gold-card">
+      <div class="row">
+        <div>
+          <div class="gb" style="font-weight:800; font-size:17px;">सर्विस चुनें (कम → ज्यादा रेट)</div>
+          <div class="mut" style="font-size:12px;" id="userInfo"></div>
+        </div>
+        <div class="mono gb" style="font-weight:800;" id="walletMini">₹ 0</div>
+      </div>
+      <div class="tabs" style="margin-top:10px;">
+        <button type="button" class="tab active" data-cat="tent" onclick="setCat('tent')">टेंट हाउस (4)</button>
+        <button type="button" class="tab" data-cat="dj" onclick="setCat('dj')">DJ व साउंड (4)</button>
+        <button type="button" class="tab" data-cat="band" onclick="setCat('band')">बैंड बाजा (12)</button>
+        <button type="button" class="tab" data-cat="venue" onclick="setCat('venue')">होटल / गार्डन (10)</button>
+      </div>
+      <input type="text" id="qBox" placeholder="सर्च करें (ढोल, मंडप, होटल, गार्डन...)" oninput="renderPkgs()" />
+      <div id="pkgList"></div>
+    </section>
+
+    <section class="card gold-card">
+      <h2 class="gb" style="margin:0 0 6px; font-size:17px;">बुकिंग दर्ज करें (70% एडवांस नीति)</h2>
+      <label>चुना हुआ पैकेज</label>
+      <input type="text" id="bkPkg" placeholder="ऊपर से पैकेज चुनें या नाम लिखें" maxlength="160" />
+      <div class="g2">
+        <div><label>इवेंट तारीख</label><input type="date" id="bkDate" /></div>
+        <div><label>कितने दिन?</label><input type="number" id="bkDays" value="1" min="1" max="30" oninput="calcTotals()" /></div>
+      </div>
+      <div class="g2">
+        <div>
+          <label>रेट कम/ज्यादा करें (₹ प्रति दिन)</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="ctl" onclick="nudge(-1000)">−1k</button>
+            <input type="number" id="bkRate" value="5000" min="500" oninput="calcTotals()" />
+            <button type="button" class="ctl" onclick="nudge(1000)">+1k</button>
+          </div>
+        </div>
+        <div>
+          <label>जगह / एरिया संख्या</label>
+          <select id="bkSpace" onchange="calcTotals()">
+            <option value="1">1 जगह (1x)</option>
+            <option value="1.25">2 जगह (+25%)</option>
+            <option value="1.5">3+ जगह (+50%)</option>
+          </select>
+        </div>
+      </div>
+      <div class="g2">
+        <div><label>मेहमान संख्या</label><input type="number" id="bkGuests" value="150" min="10" /></div>
+        <div><label>रेट नोट (छूट/कारण)</label><input type="text" id="bkRateNote" placeholder="Discount requested..." maxlength="160" /></div>
+      </div>
+      <label>वेन्यू / रेफरेंस फोटो (अधिकतम 3)</label>
+      <input type="file" id="bkPhotos" accept="image/*" multiple />
+      <label>नोट्स / टाइमिंग</label>
+      <textarea id="bkNotes" placeholder="गेट साइज, रंग, टाइमिंग, जनरेटर..." maxlength="400"></textarea>
+      <div class="rule">
+        <div class="row"><span>अनुमानित कुल राशि:</span><strong class="mono" id="totDisp">₹ 5,000</strong></div>
+        <div class="row" style="margin-top:4px;"><span>70% एडवांस देय (UPI / Escrow):</span><strong class="mono gb" id="advDisp">₹ 3,500</strong></div>
+      </div>
+      <button type="button" class="btn" onclick="bookNow()">बुकिंग सेव करें → 70% UPI पेमेंट</button>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2 class="gb" style="margin:0; font-size:16px;">मेरी बुकिंग्स</h2>
+        <a class="ctl" href="./escrow.html">Escrow / UTR पेज →</a>
+      </div>
+      <div id="myBookings"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="gb" style="margin:0 0 6px; font-size:16px;">रेटिंग व शिकायत टिकट</h2>
+      <div class="stars" id="stars">
+        <span onclick="setStar(1)">★</span><span onclick="setStar(2)">★</span><span onclick="setStar(3)">★</span><span onclick="setStar(4)">★</span><span onclick="setStar(5)">★</span>
+      </div>
+      <input type="text" id="revTarget" placeholder="पैकेज / सर्विस नाम" />
+      <textarea id="revText" placeholder="अपना अनुभव लिखें..."></textarea>
+      <button type="button" class="btn btn-o" onclick="postReview()">रेटिंग सेव करें</button>
+      <div id="revList"></div>
+
+      <h3 class="gb" style="margin:14px 0 4px; font-size:15px;">शिकायत दर्ज करें</h3>
+      <select id="cmpCat"><option>Late Arrival</option><option>Quality Issue</option><option>Billing &amp; Refund</option><option>Crew Behavior</option><option>Other</option></select>
+      <input type="text" id="cmpRef" placeholder="बुकिंग नंबर (Optional)" />
+      <textarea id="cmpText" placeholder="समस्या लिखें..."></textarea>
+      <button type="button" class="btn btn-d" onclick="postComplaint()">शिकायत भेजें</button>
+      <div id="cmpList"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script>
+    const KEY = 'sk_events_pariwar_merged_v1';
+    const ADV = 0.7;
+    const PKGS = [
+      { id:'t1', cat:'tent', name:'कुर्सी, टेबल व लाइटिंग (Chairs & Lighting)', desc:'50–100 मेहमान', base:5000, label:'₹5,000 – ₹18,000' },
+      { id:'t2', cat:'tent', name:'शामियाना व कूलर सेटअप', desc:'100–250 मेहमान', base:8000, label:'₹8,000 – ₹15,000' },
+      { id:'t3', cat:'tent', name:'शाही मंडप व स्टेज सजावट', desc:'250–600 मेहमान', base:25000, label:'₹25,000 – ₹60,000' },
+      { id:'t4', cat:'tent', name:'जर्मन हैंगर / AC पंडाल', desc:'600–2000+ मेहमान', base:80000, label:'₹80,000 – ₹2,50,000+' },
+      { id:'d1', cat:'dj', name:'पार्टी साउंड (2000W–3000W)', desc:'50–150 मेहमान', base:5000, label:'₹5,000 – ₹10,000' },
+      { id:'d2', cat:'dj', name:'5000W+ DJ सिस्टम', desc:'150–500 मेहमान', base:12000, label:'₹12,000 – ₹25,000' },
+      { id:'d3', cat:'dj', name:'LED वॉल व डांस फ्लोर', desc:'250–700 मेहमान', base:18000, label:'₹18,000 – ₹45,000' },
+      { id:'d4', cat:'dj', name:'मेगा कॉन्सर्ट / बारात रिग', desc:'800–3000+ मेहमान', base:35000, label:'₹35,000 – ₹90,000+' },
+      { id:'b1', cat:'band', name:'ढोल व ताशा पार्टी (2 ढोल)', desc:'स्वागत व हल्दी', base:2500, label:'₹2,500 – ₹6,000' },
+      { id:'b2', cat:'band', name:'पंजाबी ढोल व भांगड़ा ग्रुप', desc:'बारात व संगीत', base:4000, label:'₹4,000 – ₹10,000' },
+      { id:'b3', cat:'band', name:'नाशिक ढोल व तुतारी बैंड', desc:'धमाकेदार एंट्री', base:5000, label:'₹5,000 – ₹14,000' },
+      { id:'b4', cat:'band', name:'लोकल ब्रास बैंड (5–7 सदस्य)', desc:'बजट शादी बारात', base:7000, label:'₹7,000 – ₹15,000' },
+      { id:'b5', cat:'band', name:'बैगपाइपर / फौजी बैंड', desc:'शाही स्वागत मार्च', base:10000, label:'₹10,000 – ₹22,000' },
+      { id:'b6', cat:'band', name:'शहनाई व नगाड़ा पार्टी', desc:'मंडप व फेरे', base:12000, label:'₹12,000 – ₹25,000' },
+      { id:'b7', cat:'band', name:'राजस्थानी लोक संगीत (लंगा/मांगणियार)', desc:'पारंपरिक स्वागत', base:15000, label:'₹15,000 – ₹35,000' },
+      { id:'b8', cat:'band', name:'घोड़ी, बग्गी व छतर लवाजमा', desc:'LED छतर सहित', base:18000, label:'₹18,000 – ₹45,000' },
+      { id:'b9', cat:'band', name:'फुल वेडिंग ब्रास बैंड (11–15 + लाइट)', desc:'जनरेटर ट्रॉली सहित', base:20000, label:'₹20,000 – ₹40,000' },
+      { id:'b10', cat:'band', name:'मोबाइल DJ रथ / बारात साउंड वैन', desc:'ऑनबोर्ड DG सहित', base:25000, label:'₹25,000 – ₹55,000' },
+      { id:'b11', cat:'band', name:'रॉयल बैंड + विंटेज कार व कोल्ड आतिशबाजी', desc:'21-पीस शाही बैंड', base:45000, label:'₹45,000 – ₹1,20,000' },
+      { id:'b12', cat:'band', name:'लाइव ऑर्केस्ट्रा / सूफी म्यूजिकल बैंड', desc:'स्टेज कॉन्सर्ट शो', base:50000, label:'₹50,000 – ₹1,80,000+' },
+      { id:'v1', cat:'venue', name:'कम्युनिटी हॉल / धर्मशाला', desc:'100–300 मेहमान', base:8000, label:'₹8,000 – ₹20,000' },
+      { id:'v2', cat:'venue', name:'छोटा पार्टी हॉल / बैंक्वेट लाउंज', desc:'80–200 मेहमान', base:15000, label:'₹15,000 – ₹35,000' },
+      { id:'v3', cat:'venue', name:'मैरिज लॉन / वाटिका', desc:'300–800 मेहमान', base:30000, label:'₹30,000 – ₹75,000' },
+      { id:'v4', cat:'venue', name:'AC बैंक्वेट हॉल', desc:'250–700 मेहमान', base:45000, label:'₹45,000 – ₹1,20,000' },
+      { id:'v5', cat:'venue', name:'बजट वेडिंग होटल (कमरे + लॉन)', desc:'10–15 कमरे शामिल', base:60000, label:'₹60,000 – ₹1,50,000' },
+      { id:'v6', cat:'venue', name:'प्राइवेट फार्महाउस / पूलसाइड', desc:'हल्दी / कॉकटेल', base:75000, label:'₹75,000 – ₹2,00,000' },
+      { id:'v7', cat:'venue', name:'ग्रैंड मैरिज गार्डन व रिसॉर्ट', desc:'20+ कमरे + लॉन', base:120000, label:'₹1,20,000 – ₹3,50,000' },
+      { id:'v8', cat:'venue', name:'3–4 स्टार होटल व बैंक्वेट', desc:'25–40 कमरे + बॉलरूम', base:180000, label:'₹1,80,000 – ₹4,50,000' },
+      { id:'v9', cat:'venue', name:'हेरिटेज हवेली / शाही पैलेस', desc:'रॉयल डेस्टिनेशन शादी', base:300000, label:'₹3,00,000 – ₹9,00,000' },
+      { id:'v10', cat:'venue', name:'5-स्टार लग्जरी डेस्टिनेशन रिसॉर्ट', desc:'50+ सुइट्स + फुल buyout', base:500000, label:'₹5,00,000 – ₹25,00,000+' }
+    ];
+    function def() { return { user:null, theme:'dark', wallet:0, location:'Bikaner', settings:{ bizName:'SK Events Pariwar', wa:'', upi:'', upiName:'SK Events Pariwar', email:'skeventspariwar@gmail.com' }, customPackages:[], bookings:[], reviews:[], complaints:[] }; }
+    function load() { try { const p = JSON.parse(localStorage.getItem(KEY) || 'null'); return p ? { ...def(), ...p, settings:{ ...def().settings, ...(p.settings||{}) } } : def(); } catch { return def(); } }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Storage full'); } }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function inr(n) { return '₹ ' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 3000); }
+    function waUrl(txt) { const d = String(S.settings.wa || '').replace(/\D/g, ''); return d.length >= 10 ? 'https://wa.me/' + (d.length === 10 ? '91' + d : d) + '?text=' + encodeURIComponent(txt) : ''; }
+
+    let S = load(), cat = 'tent', star = 5;
+    function applyTheme() { document.body.classList.toggle('light-theme', S.theme === 'light'); document.getElementById('themeBtn').textContent = S.theme === 'light' ? 'Dark' : 'Light'; }
+    function toggleTheme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); }
+    function setCat(c) {
+      cat = c;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.cat === c));
+      renderPkgs();
+      const first = listCat()[0]; if (first) pickPkg(first.id);
+    }
+    function listCat() {
+      const q = document.getElementById('qBox').value.trim().toLowerCase();
+      return [...(S.customPackages || []), ...PKGS].filter(p => p.cat === cat).filter(p => !q || (p.name + ' ' + p.desc).toLowerCase().includes(q)).sort((a, b) => a.base - b.base);
+    }
+    function renderPkgs() {
+      document.getElementById('pkgList').innerHTML = listCat().map(p =>
+        '<div class="pkg" onclick="pickPkg(\'' + esc(p.id) + '\')">' +
+        (p.photo ? '<img class="thumb" src="' + esc(p.photo) + '" alt="pkg" />' : '') +
+        '<div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:14px;">' + esc(p.name) + '</div><div class="mut" style="font-size:11px;">' + esc(p.desc) + '</div></div>' +
+        '<span class="ptag">' + esc(p.label) + '</span></div>'
+      ).join('') || '<p class="mut" style="font-size:12px;">कोई पैकेज नहीं मिला।</p>';
+    }
+    function pickPkg(id) {
+      const p = [...(S.customPackages || []), ...PKGS].find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('bkPkg').value = p.name;
+      document.getElementById('bkRate').value = p.base;
+      calcTotals();
+    }
+    function nudge(d) { const el = document.getElementById('bkRate'); el.value = Math.max(500, (Number(el.value) || 0) + d); calcTotals(); }
+    function calcTotals() {
+      const total = Math.round(Math.max(500, Number(document.getElementById('bkRate').value) || 0) * Math.max(1, Number(document.getElementById('bkDays').value) || 1) * (Number(document.getElementById('bkSpace').value) || 1));
+      document.getElementById('totDisp').textContent = inr(total);
+      document.getElementById('advDisp').textContent = inr(Math.round(total * ADV));
+    }
+    function readImgs(el) {
+      return Promise.all(Array.from(el.files || []).slice(0, 3).map(f => new Promise(res => {
+        const r = new FileReader();
+        r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'), k = Math.min(1, 640 / Math.max(img.width, img.height)); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.65)); }; img.onerror = () => res(''); img.src = r.result; };
+        r.onerror = () => res(''); r.readAsDataURL(f);
+      }))).then(a => a.filter(Boolean));
+    }
+    async function bookNow() {
+      const pkg = document.getElementById('bkPkg').value.trim(), date = document.getElementById('bkDate').value;
+      if (!pkg || !date) { toast('पैकेज नाम और तारीख भरें।'); return; }
+      const days = Math.max(1, Number(document.getElementById('bkDays').value) || 1);
+      const total = Math.round(Math.max(500, Number(document.getElementById('bkRate').value) || 0) * days * (Number(document.getElementById('bkSpace').value) || 1));
+      const advReq = Math.round(total * ADV), photos = await readImgs(document.getElementById('bkPhotos'));
+      const rec = { id:'bk_' + Date.now(), invoice:'SKE-' + String(Date.now()).slice(-6), cat, pkg, date, days, guests:Number(document.getElementById('bkGuests').value) || 100, rateNote:document.getElementById('bkRateNote').value.trim(), notes:document.getElementById('bkNotes').value.trim(), location:S.location || 'Bikaner', total, advReq, advPaid:0, utr:'', payStatus:'unpaid', status:'pending', photos };
+      S.bookings.unshift(rec); save(); document.getElementById('bkPhotos').value = ''; renderBookings();
+      toast('बुकिंग ' + rec.invoice + ' सेव! अब Escrow पेज पर 70% UPI पेमेंट करें।');
+    }
+    function renderBookings() {
+      const el = document.getElementById('myBookings');
+      el.innerHTML = (S.bookings || []).map(b => {
+        const wa = waUrl(S.settings.bizName + ' Booking ' + b.invoice + ' | ' + b.pkg + ' | 70% Adv: ' + inr(b.advReq));
+        return '<div class="item"><div class="row"><strong class="mono">' + esc(b.invoice) + '</strong><span class="badge ' + (b.payStatus === 'verified' ? 'b-ok' : b.payStatus === 'rejected' ? 'b-bad' : 'b-warn') + '">' + esc(b.status) + ' · ' + esc(b.payStatus) + '</span></div>' +
+          '<div style="font-weight:700;">' + esc(b.pkg) + '</div>' +
+          '<div class="mut" style="font-size:12px;">' + esc(b.date) + ' (' + b.days + 'd) · ' + esc(b.location) + ' · ' + b.guests + ' मेहमान</div>' +
+          '<div class="mono" style="font-size:13px; margin-top:4px;">कुल: ' + inr(b.total) + ' · 70% Adv: <b class="gb">' + inr(b.advReq) + '</b></div>' +
+          (b.utr ? '<div class="mono mut" style="font-size:12px;">UTR: ' + esc(b.utr) + '</div>' : '') +
+          (b.photos && b.photos.length ? '<div class="photos">' + b.photos.map(x => '<img src="' + esc(x) + '" alt="venue" />').join('') + '</div>' : '') +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">' +
+          '<a class="btn btn-sm" href="./escrow.html?id=' + encodeURIComponent(b.id) + '">UPI 70% / UTR</a>' +
+          (wa ? '<a class="btn btn-g btn-sm" target="_blank" rel="noreferrer" href="' + wa + '">WhatsApp</a>' : '') +
+          '<button type="button" class="btn btn-o btn-sm" onclick="window.print()">रसीद</button></div></div>';
+      }).join('') || '<p class="mut" style="font-size:13px;">अभी कोई बुकिंग नहीं।</p>';
+    }
+    function setStar(n) { star = n; Array.from(document.getElementById('stars').children).forEach((s, i) => s.style.color = i < n ? 'var(--gold)' : 'var(--mut)'); }
+    function postReview() {
+      const txt = document.getElementById('revText').value.trim(); if (!txt) { toast('समीक्षा लिखें।'); return; }
+      S.reviews.unshift({ id:'rv_' + Date.now(), author:S.user ? S.user.name : 'Customer', target:document.getElementById('revTarget').value.trim() || 'SK Events Pariwar', rating:star, text:txt });
+      save(); document.getElementById('revText').value = ''; renderFeedback(); toast('रेटिंग सेव हो गई!');
+    }
+    function postComplaint() {
+      const txt = document.getElementById('cmpText').value.trim(); if (!txt) { toast('शिकायत लिखें।'); return; }
+      S.complaints.unshift({ id:'cp_' + Date.now(), ticket:'CMP-' + String(Date.now()).slice(-5), cat:document.getElementById('cmpCat').value, ref:document.getElementById('cmpRef').value.trim() || 'GENERAL', text:txt, status:'open', reply:'' });
+      save(); document.getElementById('cmpText').value = ''; renderFeedback(); toast('शिकायत दर्ज हो गई।');
+    }
+    function renderFeedback() {
+      document.getElementById('revList').innerHTML = (S.reviews || []).map(r => '<div class="item"><div class="row"><strong>' + esc(r.target) + '</strong><span class="gold">' + '★'.repeat(r.rating) + '</span></div><div>' + esc(r.text) + '</div><div class="mut" style="font-size:11px;">— ' + esc(r.author) + '</div></div>').join('');
+      document.getElementById('cmpList').innerHTML = (S.complaints || []).map(c => '<div class="item"><div class="row"><strong class="mono">' + esc(c.ticket) + '</strong><span class="badge ' + (c.status === 'resolved' ? 'b-ok' : 'b-warn') + '">' + esc(c.status) + '</span></div><div>' + esc(c.text) + '</div>' + (c.reply ? '<div class="gold" style="font-size:12px;">Admin: ' + esc(c.reply) + '</div>' : '') + '</div>').join('');
+    }
+    applyTheme();
+    document.getElementById('userInfo').textContent = S.user ? (S.user.name + ' · ' + S.user.email) : 'Guest Mode';
+    document.getElementById('walletMini').textContent = inr(S.wallet);
+    const d = new Date(); d.setDate(d.getDate() + 3); document.getElementById('bkDate').value = d.toISOString().split('T')[0];
+    setCat('tent'); setStar(5); renderBookings(); renderFeedback();
+  </script>
+</body>
+</html>
